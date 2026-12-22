@@ -3462,3 +3462,5 @@ html:not(.js-ready) .tool-row-btn {
     color: #222222;
   }
 }
+
+.indie-rest.indie-rest--single { grid-template-columns: minmax(0, 1fr); }
