@@ -2,12 +2,12 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <title>郭韵晨｜游戏客户端开发 · AI 评测与工具链</title>
     <meta
       name="description"
-      content="郭韵晨：Unity 客户端玩法、联机同步和编辑器工具链，以及 AI 写代码之后的重建比对、节点图静态检查和实机回归。"
+      content="郭韵晨，上海，华南理工大学软件工程本科。Unity 商业游戏客户端开发、联机同步与离线烘焙优化，以及代码重建评测、节点图静态检查、实机回归、多 Agent 协同平台与自制 AI 工具。"
     />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
@@ -19,621 +19,1180 @@
       <div class="header-inner">
         <div class="brand-row">
           <a class="brand" href="#overview">郭韵晨</a>
-          <p class="header-note">游戏客户端开发 · AI 评测与工具链</p>
+          <p class="header-note">UNITY CLIENT · AI EVAL &amp; TOOLCHAIN</p>
         </div>
         <nav class="toc" aria-label="页面目录">
           <a href="#overview">概览</a>
-          <a href="#eval">评测</a>
-          <a href="#grokko">协同</a>
-          <a href="#tools">工具</a>
+          <a href="#eval">评测闭环</a>
+          <a href="#grokko">多 Agent</a>
+          <a href="#tools">AI 工具</a>
           <a href="#wanxiang">万象馆</a>
           <a href="#client">客户端</a>
-          <a href="#indie">业余</a>
-          <a href="#skills">技能</a>
+          <a href="#skills">技术栈</a>
+          <a href="#indie">业余实践</a>
         </nav>
+      </div>
+      <div class="scroll-progress" aria-hidden="true">
+        <span class="scroll-progress-bar"></span>
       </div>
     </header>
 
     <main class="wrap">
+      <!-- ==================== HERO ==================== -->
       <section class="hero" id="overview">
-        <h1>郭韵晨</h1>
-        <p class="role">游戏客户端开发 · AI 评测与工具链</p>
-        <p class="lede">
-          做 Unity 客户端玩法、联机同步和编辑器工具链，也做 AI 写代码之后的检查：重建比对、节点图静态检查、实机回归。
-        </p>
+        <div class="hero-stage">
+          <div class="hero-canvas-wrap">
+            <canvas
+              id="hero-graph-canvas"
+              class="hero-canvas"
+              role="img"
+              aria-label="923 个 Ability 节点的动态拓扑连线示意，支持鼠标与触摸交互"
+            ></canvas>
+            <div class="hero-hud" aria-label="首屏节点图控制">
+              <div class="hero-hud-readout" id="hero-hud-status" role="status" aria-live="polite">
+                <span class="hud-dot" aria-hidden="true"></span>
+                <span>ABILITY 图谱 · <strong>923</strong> 节点定义（示意）</span>
+              </div>
+              <div class="hero-hud-actions">
+                <button type="button" class="ctrl-btn" id="hero-pulse-btn">编译脉冲</button>
+                <button type="button" class="ctrl-btn" id="hero-pause-btn" aria-pressed="false">
+                  暂停动效
+                </button>
+              </div>
+            </div>
+          </div>
 
-        <div class="metrics" aria-label="核心指标">
-          <div class="metric">
-            <b>923</b>
-            <span>Ability 编译覆盖的节点数</span>
+          <div class="hero-editorial">
+            <p class="kicker">GAME CLIENT · AI EVAL &amp; HARNESS</p>
+            <h1>郭韵晨</h1>
+            <p class="role">游戏客户端开发 · AI 评测与工具链</p>
+            <p class="meta-line">华南理工大学 · 软件工程本科（985 / 双一流）· <span class="nowrap">上海</span></p>
+            <p class="lede">
+              从事商业级 Unity 客户端开发，做过通用交互框架、多人联机同步、GAS 生物架构、万象馆多鱼群路径离线烘焙与三层资源管线；同时面向游戏研发搭建
+              AI 工程闭环——代码删改重建评测（Eval）、Ability 节点图编译与静态闸门、实机回归、策划零代码 Skill 与多 Agent 协同平台。
+            </p>
           </div>
-          <div class="metric">
-            <b>653</b>
-            <span>生产图静态检查零误报</span>
-          </div>
-          <div class="metric">
-            <b>158</b>
-            <span>Eval 与仓库自动巡检累计修复的代码缺陷</span>
-          </div>
-          <div class="metric">
-            <b>230+</b>
-            <span>多 Agent 流水线自动交付的任务</span>
-          </div>
-          <div class="metric">
-            <b>7,318</b>
-            <span>15 个自制 AI 工具的总下载量</span>
-          </div>
-          <div class="metric">
-            <b>8.63→0.43 ms</b>
-            <span>万象馆单帧耗时，下降 95%（Editor 实测）</span>
-          </div>
+        </div>
+
+        <div class="metrics" aria-label="核心量化指标">
+          <a class="metric-card" href="#eval-matrix">
+            <span class="metric-code">01 / GRAPH</span>
+            <b class="metric-value">923</b>
+            <span class="metric-label">Ability 编译覆盖的节点定义</span>
+          </a>
+          <a class="metric-card" href="#eval-matrix">
+            <span class="metric-code">02 / GATE</span>
+            <b class="metric-value">653</b>
+            <span class="metric-label">生产图静态检查通过 · 0 误报</span>
+          </a>
+          <a class="metric-card" href="#eval-diff">
+            <span class="metric-code">03 / EVAL</span>
+            <b class="metric-value">158</b>
+            <span class="metric-label">Eval 与巡检累计修复底层缺陷</span>
+          </a>
+          <a class="metric-card" href="#grokko">
+            <span class="metric-code">04 / AGENT</span>
+            <b class="metric-value">230+</b>
+            <span class="metric-label">多 Agent 流水线自动交付任务</span>
+          </a>
+          <a class="metric-card" href="#tools">
+            <span class="metric-code">05 / TOOLS</span>
+            <b class="metric-value">7,318</b>
+            <span class="metric-label">15 个 AI 工具原平台总下载</span>
+          </a>
+          <a class="metric-card is-highlight" href="#wanxiang">
+            <span class="metric-code">06 / FRAME</span>
+            <b class="metric-value">8.63<span class="arrow-glyph" aria-hidden="true">→</span>0.43 ms</b>
+            <span class="metric-label">万象馆单帧耗时 · 下降 95%（Editor 实测）</span>
+          </a>
         </div>
       </section>
 
+      <!-- ==================== 01 EVAL & NODE GRAPH ==================== -->
       <section class="section" id="eval">
         <div class="section-head">
           <p class="section-index">01</p>
           <div>
+            <p class="section-kicker">EVAL · NODE COMPILER · DEVICE REGRESSION</p>
             <h2>代码评测、节点图静态检查与实机回归</h2>
           </div>
         </div>
-        <div class="prose">
-          <p>
-            非程序同学写提示词门槛高，环境配置繁琐，报错难排查。代码缺陷排查、节点图检查和实机验证也需要各自做成可重复的自动流程。
-          </p>
-          <p>
-            代码侧用「删代码重建比对（Eval）」和仓库自动巡检，并沉淀 125+ 知识库。节点图侧做 Ability
-            编译、静态语法闸门和自动排版。实机侧按「自然语言需求 → 双端免编译热更 → 自动入座点按 → 状态轨迹断言 →
-            自动修图」跑回归。面向非程序同学另封装了内部零代码 Skill。
-          </p>
+
+        <div class="prose-grid">
+          <div class="prose">
+            <p>
+              商业游戏代码库与 Ability 节点图体量大，代码缺陷排查、节点图语法约束与运行期行为验证都需要做成可重复的自动化闭环；同时策划等非程序同学写提示词门槛高、环境配置繁琐、报错难排查。
+            </p>
+            <p>
+              代码侧设计「删代码重建比对（Eval）+ 仓库自动巡检」，沉淀 <strong>125+</strong> 知识库并捕获修复
+              <strong>158</strong> 项底层代码缺陷。节点图侧构建覆盖 <strong>923</strong> 个节点定义的 Ability 编译、
+              <strong>9</strong> 项静态语法闸门（<strong>653</strong> 张生产图 <strong>0 误报</strong>）与自动排版管线。实机侧打通「自然语言需求 → 双端免编译热更 → 自动入座点按 → 状态轨迹断言 → 自动修图」闭环，并面向策划封装
+              <strong>50+</strong> 内部零代码 Skill（<strong>内部下载 1900+</strong>）。
+            </p>
+          </div>
+          <div class="mini-charts-col" aria-label="知识库与内部 Skill 小型图表">
+            <!-- Mini Chart: 125+ 知识库 -->
+            <div class="mini-panel" id="mini-kb">
+              <div class="mini-panel-head">
+                <span class="mini-kicker">Eval + 巡检沉淀</span>
+                <strong class="mini-stat"><span data-count-to="125" data-count-suffix="+">125+</span></strong>
+              </div>
+              <p class="mini-caption">知识库条目持续沉淀，反哺代码重建与巡检规则。</p>
+              <div class="kb-stack" aria-hidden="true">
+                <span style="--h: 0.42"></span>
+                <span style="--h: 0.50"></span>
+                <span style="--h: 0.56"></span>
+                <span style="--h: 0.62"></span>
+                <span style="--h: 0.68"></span>
+                <span style="--h: 0.72"></span>
+                <span style="--h: 0.78"></span>
+                <span style="--h: 0.82"></span>
+                <span style="--h: 0.88"></span>
+                <span style="--h: 0.92"></span>
+                <span style="--h: 0.96"></span>
+                <span style="--h: 1.00"></span>
+              </div>
+              <div class="mini-foot">
+                <span>125+ 知识库</span>
+                <span>修复 158 项缺陷</span>
+              </div>
+            </div>
+
+            <!-- Mini Chart: 50+ 内部零代码 Skill -->
+            <div class="mini-panel" id="mini-skills">
+              <div class="mini-panel-head">
+                <span class="mini-kicker">面向策划 · 意图自路由与防呆自检</span>
+                <strong class="mini-stat"><span data-count-to="50" data-count-suffix="+">50+</span></strong>
+              </div>
+              <p class="mini-caption">内部零代码 Skill，助力非程序同学自然语言自助交付配置与能力图。</p>
+              <div class="skill-tiles" aria-hidden="true">
+                <!-- 50 visual cells rendered purely via CSS grid + JS stagger -->
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="mini-foot">
+                <span>50+ 内部 Skill</span>
+                <span>内部下载 1900+</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <figure class="figure">
-          <div class="diagram diagram-desktop">
-            <svg viewBox="0 0 1040 390" role="img" aria-labelledby="eval-title eval-desc">
-              <title id="eval-title">三条独立的检查流程</title>
-              <desc id="eval-desc">
-                上排是 Eval 与仓库自动巡检，中排是节点图编译与静态闸门，下排是实机回归五步。三排分开画，不表示首尾自动相连。
-              </desc>
-              <rect width="1040" height="390" fill="#fbfaf7" />
-
-              <text x="24" y="28" fill="#1e4d6b" font-size="13" font-family="sans-serif">1　Eval 与仓库自动巡检</text>
-              <rect x="24" y="44" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="40" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">知识库</text>
-              <text x="40" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">沉淀 125+</text>
-              <rect x="276" y="44" width="280" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="292" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">删代码重建比对 Eval</text>
-              <text x="292" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">删代码后重建再比对</text>
-              <rect x="588" y="44" width="428" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="604" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">仓库自动巡检</text>
-              <text x="604" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">与 Eval 一起累计捕获并修复 158 项</text>
-              <path d="M244 76 H276" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M556 76 H588" stroke="#1c1c1c" stroke-width="1.2" />
-
-              <text x="24" y="148" fill="#1e4d6b" font-size="13" font-family="sans-serif">2　节点图编译与静态闸门</text>
-              <rect x="24" y="164" width="180" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="40" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">节点定义</text>
-              <text x="40" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">923</text>
-              <rect x="228" y="164" width="180" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="244" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">IR 编译</text>
-              <text x="244" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">静态分析</text>
-              <rect x="432" y="164" width="240" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="448" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">9 项静态语法闸门</text>
-              <text x="448" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">653 张生产图零误报</text>
-              <rect x="696" y="164" width="320" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="712" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">自动排版管线</text>
-              <text x="712" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">自动布局</text>
-              <path d="M204 196 H228" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M408 196 H432" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M672 196 H696" stroke="#1c1c1c" stroke-width="1.2" />
-
-              <text x="24" y="268" fill="#1e4d6b" font-size="13" font-family="sans-serif">3　实机回归</text>
-              <rect x="24" y="284" width="180" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="36" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">自然语言需求</text>
-              <rect x="228" y="284" width="180" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="240" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">双端免编译热更</text>
-              <rect x="432" y="284" width="180" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="444" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">自动入座点按</text>
-              <rect x="636" y="284" width="180" height="72" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="648" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">状态轨迹断言</text>
-              <rect x="840" y="284" width="176" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="852" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">自动修图</text>
-              <path d="M204 320 H228" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M408 320 H432" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M612 320 H636" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M816 320 H840" stroke="#1c1c1c" stroke-width="1.2" />
-
-            </svg>
+        <!-- Showcase 1A: 删代码重建比对（Eval） -->
+        <div class="lab-card" id="eval-diff">
+          <div class="lab-head">
+            <div class="lab-title-group">
+              <span class="lab-tag">示意 · 抽象伪代码</span>
+              <h3>删代码重建比对（Eval）与缺陷捕获</h3>
+            </div>
+            <div class="lab-controls">
+              <div class="step-pills" role="group" aria-label="重建比对步骤">
+                <button type="button" class="pill-btn" data-eval-step="0" aria-pressed="false">1 基线</button>
+                <button type="button" class="pill-btn" data-eval-step="1" aria-pressed="false">2 删空</button>
+                <button type="button" class="pill-btn" data-eval-step="2" aria-pressed="false">3 重建</button>
+                <button type="button" class="pill-btn is-active" data-eval-step="3" aria-pressed="true">4 比对</button>
+              </div>
+              <button type="button" class="ctrl-btn" id="eval-replay-btn">重播动画</button>
+            </div>
           </div>
-          <div class="diagram diagram-mobile">
-            <svg viewBox="0 0 360 620" role="img" aria-labelledby="eval-title-m eval-desc-m">
-              <title id="eval-title-m">三条独立的检查流程</title>
-              <desc id="eval-desc-m">手机版：Eval 与巡检、节点图闸门、实机回归分三段列出。</desc>
-              <rect width="360" height="620" fill="#fbfaf7" />
-              <text x="16" y="28" fill="#1e4d6b" font-size="15" font-family="sans-serif">1　Eval 与仓库自动巡检</text>
-              <rect x="16" y="42" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="74" fill="#1c1c1c" font-size="15" font-family="sans-serif">知识库 125+</text>
-              <rect x="16" y="106" width="328" height="52" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="28" y="138" fill="#1c1c1c" font-size="15" font-family="sans-serif">删代码重建比对 Eval</text>
-              <rect x="16" y="170" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="202" fill="#1c1c1c" font-size="15" font-family="sans-serif">仓库自动巡检 · 与 Eval 累计 158 项</text>
 
-              <text x="16" y="256" fill="#1e4d6b" font-size="15" font-family="sans-serif">2　节点图编译与静态闸门</text>
-              <rect x="16" y="270" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="302" fill="#1c1c1c" font-size="15" font-family="sans-serif">923 个节点定义 · IR 编译</text>
-              <rect x="16" y="334" width="328" height="52" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="28" y="366" fill="#1c1c1c" font-size="15" font-family="sans-serif">9 项静态闸门 · 653 张零误报</text>
-              <rect x="16" y="398" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="430" fill="#1c1c1c" font-size="15" font-family="sans-serif">自动排版管线</text>
+          <div class="eval-stage is-step-3" data-stage="3">
+            <div class="code-pane">
+              <div class="code-pane-head">
+                <span>原逻辑基线（抽象示意）</span>
+                <span class="code-badge">MASK TARGET</span>
+              </div>
+              <ol class="code-lines" aria-label="原逻辑抽象示意代码">
+                <li class="code-line"><span class="ln">01</span><code>fn run_step(ctx, ev):</code></li>
+                <li class="code-line"><span class="ln">02</span><code>  if !ctx.ready: return skip</code></li>
+                <li class="code-line is-target" data-mask-line="1">
+                  <span class="ln">03</span>
+                  <code>  val = eval_rule(ctx, ev)</code>
+                  <span class="mask-overlay" aria-hidden="true">[ 已删除 · 待重建 ]</span>
+                </li>
+                <li class="code-line is-target is-diff-focus" data-mask-line="2">
+                  <span class="ln">04</span>
+                  <code>  if val.empty: guard_reset(ctx)</code>
+                  <span class="mask-overlay" aria-hidden="true">[ 已删除 · 待重建 ]</span>
+                </li>
+                <li class="code-line is-target" data-mask-line="3">
+                  <span class="ln">05</span>
+                  <code>  commit_state(ctx, val)</code>
+                  <span class="mask-overlay" aria-hidden="true">[ 已删除 · 待重建 ]</span>
+                </li>
+                <li class="code-line"><span class="ln">06</span><code>  return ok(ctx.ver)</code></li>
+              </ol>
+            </div>
 
-              <text x="16" y="484" fill="#1e4d6b" font-size="15" font-family="sans-serif">3　实机回归</text>
-              <rect x="16" y="498" width="328" height="100" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="528" fill="#1c1c1c" font-size="14" font-family="sans-serif">自然语言需求 → 双端免编译热更</text>
-              <text x="28" y="552" fill="#1c1c1c" font-size="14" font-family="sans-serif">→ 自动入座点按 → 状态轨迹断言</text>
-              <text x="28" y="576" fill="#1c1c1c" font-size="14" font-family="sans-serif">→ 自动修图</text>
-            </svg>
+            <div class="code-pane">
+              <div class="code-pane-head">
+                <span>重建结果与逐行比对（抽象示意）</span>
+                <span class="code-badge is-accent">DIFF CHECK</span>
+              </div>
+              <div class="diff-wrap">
+                <div class="diff-scan-beam" aria-hidden="true"></div>
+                <ol class="code-lines" aria-label="重建结果与逐行比对示意代码">
+                  <li class="code-line is-match"><span class="ln">01</span><code>fn run_step(ctx, ev):</code><em class="diff-chip is-ok">一致</em></li>
+                  <li class="code-line is-match"><span class="ln">02</span><code>  if !ctx.ready: return skip</code><em class="diff-chip is-ok">一致</em></li>
+                  <li class="code-line is-rebuilt is-match"><span class="ln">03</span><code>  val = eval_rule(ctx, ev)</code><em class="diff-chip is-ok">一致</em></li>
+                  <li class="code-line is-rebuilt is-caught"><span class="ln">04</span><code>  // 漏掉空值重置分支</code><em class="diff-chip is-alert">差异捕获</em></li>
+                  <li class="code-line is-rebuilt is-match"><span class="ln">05</span><code>  commit_state(ctx, val)</code><em class="diff-chip is-ok">一致</em></li>
+                  <li class="code-line is-match"><span class="ln">06</span><code>  return ok(ctx.ver)</code><em class="diff-chip is-ok">一致</em></li>
+                </ol>
+              </div>
+            </div>
           </div>
-          <figcaption>图 1　三条检查流程分开画：代码评测与巡检、节点图闸门、实机回归。</figcaption>
-        </figure>
 
-        <details class="detail">
-          <summary>内部 Skill 给非程序同学用什么</summary>
-          <div class="detail-body">
-            <p>封装 50+ 内部零代码 Skill，带意图自路由与防呆自检。</p>
+          <div class="lab-foot">
+            <p class="lab-status" id="eval-status-text" role="status" aria-live="polite">
+              第 4 步：逐行比对定位边界差异，沉淀至知识库并纳入仓库自动巡检。
+            </p>
+            <div class="lab-kpi-inline">
+              <span>Eval + 仓库自动巡检累计修复</span>
+              <strong id="eval-defect-count">158</strong>
+              <span>项底层代码缺陷</span>
+            </div>
           </div>
-        </details>
+        </div>
+
+        <!-- Showcase 1B: 9 项静态语法闸门 + 653 张生产图点阵扫描 -->
+        <div class="lab-card" id="eval-matrix">
+          <div class="lab-head">
+            <div class="lab-title-group">
+              <span class="lab-tag">真实规模 · 9 项闸门 × 653 生产图</span>
+              <h3>节点图 9 项静态语法闸门与 653 张生产图扫描</h3>
+            </div>
+            <div class="lab-controls">
+              <button type="button" class="ctrl-btn" id="matrix-replay-btn">重新扫描</button>
+            </div>
+          </div>
+
+          <!-- 9 Static Syntax Gates Rail -->
+          <div class="gates-block" aria-label="9 项静态语法闸门依次通过">
+            <div class="gates-meta">
+              <span>Ability 编译（923 节点定义 · IR 静态分析）→ 9 项静态语法闸门</span>
+              <strong id="gates-pass-readout">9 / 9 通过</strong>
+            </div>
+            <div class="gates-rail-wrap">
+              <div class="gates-bus" aria-hidden="true"><span class="gates-bus-fill"></span></div>
+              <ol class="gates-rail">
+                <li class="gate-node is-passed" data-gate="1"><b>01</b><span>闸门 1</span></li>
+                <li class="gate-node is-passed" data-gate="2"><b>02</b><span>闸门 2</span></li>
+                <li class="gate-node is-passed" data-gate="3"><b>03</b><span>闸门 3</span></li>
+                <li class="gate-node is-passed" data-gate="4"><b>04</b><span>闸门 4</span></li>
+                <li class="gate-node is-passed" data-gate="5"><b>05</b><span>闸门 5</span></li>
+                <li class="gate-node is-passed" data-gate="6"><b>06</b><span>闸门 6</span></li>
+                <li class="gate-node is-passed" data-gate="7"><b>07</b><span>闸门 7</span></li>
+                <li class="gate-node is-passed" data-gate="8"><b>08</b><span>闸门 8</span></li>
+                <li class="gate-node is-passed" data-gate="9"><b>09</b><span>闸门 9</span></li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- 653 Production Graphs Matrix Canvas -->
+          <div class="matrix-telemetry">
+            <div class="matrix-kpi">
+              <span>扫描进度</span>
+              <strong id="matrix-checked-val">653 / 653</strong>
+            </div>
+            <div class="matrix-kpi is-pass">
+              <span>全部通过</span>
+              <strong id="matrix-passed-val">653</strong>
+            </div>
+            <div class="matrix-kpi is-zero">
+              <span>误报数</span>
+              <strong id="matrix-fp-val">0</strong>
+            </div>
+            <div class="matrix-inspect" id="matrix-inspect-readout" role="status" aria-live="polite">
+              653 张生产图全部通过静态语法检查，0 误报（移动鼠标或点按点阵查看编号）
+            </div>
+          </div>
+
+          <div class="matrix-canvas-wrap">
+            <canvas
+              id="matrix-653-canvas"
+              class="matrix-canvas"
+              role="img"
+              aria-label="653 张生产图点阵静态扫描图：653 个单元全部通过，0 误报"
+            ></canvas>
+            <p class="noscript-fallback">
+              静态摘要：覆盖 923 个节点定义的 Ability 编译器与 9 项静态语法闸门已对 653 张生产图完成全量扫描，653 / 653 通过，0 误报。
+            </p>
+          </div>
+
+          <!-- Real-device regression 5-step strip -->
+          <div class="device-loop" aria-label="实机回归五步闭环">
+            <p class="device-loop-label">实机回归闭环</p>
+            <ol class="device-steps">
+              <li><span>01</span>自然语言需求</li>
+              <li><span>02</span>双端免编译热更</li>
+              <li><span>03</span>自动入座点按</li>
+              <li class="is-key"><span>04</span>状态轨迹断言</li>
+              <li><span>05</span>自动修图</li>
+            </ol>
+          </div>
+        </div>
       </section>
 
+      <!-- ==================== 02 GROKKO ==================== -->
       <section class="section" id="grokko">
         <div class="section-head">
           <p class="section-index">02</p>
           <div>
+            <p class="section-kicker">MULTI-AGENT ORCHESTRATION · SELF-HEALING</p>
             <h2>自研多 Agent 协同平台 Grokko</h2>
           </div>
         </div>
+
         <div class="prose">
-          <p>多任务并发时容易串味，会话一断就失忆，人工盯盘成本也高。</p>
           <p>
-            用持久化话题黑板（Agent Board）把无状态会话拆开。Board Keeper
-            按「原会话续推 → 结构化交接换会话 → 模型动态升级」处理中断。入口压到日常聊天，后面串定位、实现、实机验证与代码审查。
+            多任务并发时容易串味，会话一断就失忆，人工盯盘成本高。用持久化话题黑板（Agent Board）解耦无状态会话，配合黑板路由与事件订阅唤醒；Board Keeper
+            按「原会话续推 → 结构化交接换会话 → 模型动态升级」三级级联处理中断；叠加三层隔离记忆与 Reflexion 易错点检索注入，将入口压到日常聊天，串联定位、实现、实机验证与代码审查流水线，自动交付
+            <strong>230+</strong> 任务。
           </p>
         </div>
 
-        <figure class="figure">
-          <div class="diagram diagram-desktop">
-            <svg viewBox="0 0 1040 500" role="img" aria-labelledby="grokko-title grokko-desc">
-              <title id="grokko-title">Agent Board 与 Board Keeper 级联自愈</title>
-              <desc id="grokko-desc">
-                日常聊天进入无状态会话，话题状态放在持久化黑板；中断后按三级顺序处理，再进入交付流水线。
+        <div class="lab-card" id="grokko-board">
+          <div class="lab-head">
+            <div class="lab-title-group">
+              <span class="lab-tag">示意 · 任务调度与三级自愈</span>
+              <h3>Agent Board 话题黑板与 Board Keeper 级联自愈</h3>
+            </div>
+            <div class="lab-controls">
+              <div class="step-pills" role="group" aria-label="选择中断自愈演示路径">
+                <button type="button" class="pill-btn is-active" data-grokko-mode="auto" aria-pressed="true">三级串联</button>
+                <button type="button" class="pill-btn" data-grokko-mode="l1" aria-pressed="false">L1 原会话续推</button>
+                <button type="button" class="pill-btn" data-grokko-mode="l2" aria-pressed="false">L2 交接换会话</button>
+                <button type="button" class="pill-btn" data-grokko-mode="l3" aria-pressed="false">L3 模型升级</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grokko-svg-wrap">
+            <svg
+              id="grokko-svg"
+              viewBox="0 0 1000 426"
+              role="img"
+              aria-labelledby="grokko-svg-title grokko-svg-desc"
+            >
+              <title id="grokko-svg-title">Grokko Agent Board 与 Board Keeper 三级中断自愈示意图</title>
+              <desc id="grokko-svg-desc">
+                任务由日常聊天进入无状态会话，话题状态持久化在 Agent Board；发生中断后由 Board Keeper 依次按原会话续推、结构化交接换会话、模型动态升级恢复，随后经过定位、实现、实机验证、代码审查四步流水线，底层由三层隔离记忆与 Reflexion 支撑，自动交付 230+ 任务。
               </desc>
-              <rect width="1040" height="500" fill="#fbfaf7" />
-              <text x="24" y="28" fill="#1e4d6b" font-size="13" font-family="sans-serif">会话与黑板</text>
-              <rect x="24" y="44" width="200" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="40" y="82" fill="#1c1c1c" font-size="15" font-family="sans-serif">日常聊天入口</text>
-              <rect x="256" y="44" width="200" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="272" y="82" fill="#1c1c1c" font-size="15" font-family="sans-serif">无状态会话</text>
-              <rect x="488" y="44" width="528" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="504" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">持久化话题黑板 · Agent Board</text>
-              <text x="504" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">黑板路由 · 事件订阅唤醒</text>
-              <path d="M224 76 H256" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M456 76 H488" stroke="#1c1c1c" stroke-width="1.2" />
+              <defs>
+                <marker id="gk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#1e4d6b" />
+                </marker>
+                <marker id="gk-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c7870" />
+                </marker>
+                <marker id="gk-arrow-alert" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#9e321f" />
+                </marker>
+                <marker id="gk-arrow-pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#1b6246" />
+                </marker>
+              </defs>
 
-              <text x="24" y="148" fill="#1e4d6b" font-size="13" font-family="sans-serif">Board Keeper 中断处理</text>
-              <rect x="24" y="164" width="300" height="80" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="40" y="198" fill="#1c1c1c" font-size="15" font-family="sans-serif">1　原会话续推</text>
-              <text x="40" y="220" fill="#5f5c56" font-size="13" font-family="sans-serif">确定性中断自愈</text>
-              <rect x="370" y="164" width="300" height="80" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="386" y="198" fill="#1c1c1c" font-size="15" font-family="sans-serif">2　结构化交接换会话</text>
-              <text x="386" y="220" fill="#5f5c56" font-size="13" font-family="sans-serif">话题状态留在黑板</text>
-              <rect x="716" y="164" width="300" height="80" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="732" y="198" fill="#1c1c1c" font-size="15" font-family="sans-serif">3　模型动态升级</text>
-              <text x="732" y="220" fill="#5f5c56" font-size="13" font-family="sans-serif">级联最后一级</text>
-              <path d="M324 204 H370" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M670 204 H716" stroke="#1c1c1c" stroke-width="1.2" />
+              <rect width="1000" height="426" fill="#fbfaf7" />
 
-              <text x="24" y="284" fill="#1e4d6b" font-size="13" font-family="sans-serif">交付流水线</text>
-              <rect x="24" y="300" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="40" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">定位</text>
-              <rect x="276" y="300" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="292" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">实现</text>
-              <rect x="528" y="300" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="544" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">实机验证</text>
-              <rect x="780" y="300" width="236" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="796" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">代码审查</text>
-              <path d="M244 332 H276" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M496 332 H528" stroke="#1c1c1c" stroke-width="1.2" />
-              <path d="M748 332 H780" stroke="#1c1c1c" stroke-width="1.2" />
+              <!-- Lane labels (positioned cleanly with zero path crossings) -->
+              <text x="28" y="26" fill="#1e4d6b" font-size="12" font-weight="600" letter-spacing="1">01 会话与话题黑板</text>
+              <text x="28" y="148" fill="#9e321f" font-size="12" font-weight="600" letter-spacing="1">02 BOARD KEEPER 确定性中断自愈（三级级联）</text>
+              <text x="28" y="276" fill="#1e4d6b" font-size="12" font-weight="600" letter-spacing="1">03 交付流水线 · 自动交付 230+ 任务</text>
 
-              <rect x="24" y="392" width="992" height="80" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="40" y="426" fill="#1c1c1c" font-size="15" font-family="sans-serif">三层隔离记忆 · Reflexion 易错点检索注入</text>
-              <text x="40" y="450" fill="#5f5c56" font-size="13" font-family="sans-serif">自动交付 230+ 任务</text>
+              <!-- Base conduit lines (clean PCB routing, zero text overlap) -->
+              <path id="gk-path-entry" d="M 200 70 H 244" stroke="#7c7870" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow-muted)" />
+              <path id="gk-path-board" d="M 428 70 H 474" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-start="url(#gk-arrow)" marker-end="url(#gk-arrow)" />
+              <!-- Interrupt drop from stateless session into L1 right edge (clear of label 02) -->
+              <path id="gk-path-to-l1" d="M 336 100 V 162" stroke="#9e321f" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#gk-arrow-alert)" />
+              <path id="gk-path-l1-l2" d="M 346 198 H 370" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
+              <path id="gk-path-l2-l3" d="M 644 198 H 674" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
+              <!-- Board state handoff line into L2 -->
+              <path id="gk-path-board-l2" d="M 720 100 V 132 H 508 V 162" stroke="#1e4d6b" stroke-width="1.4" stroke-dasharray="3 3" fill="none" marker-end="url(#gk-arrow)" />
+              <!-- Recovery return routed cleanly via left rail into Delivery Pipeline -->
+              <path id="gk-path-recover" d="M 825 234 V 252 H 12 V 316 H 26" stroke="#1b6246" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow-pass)" />
+              <path d="M 248 316 H 280" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
+              <path d="M 500 316 H 532" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
+              <path d="M 752 316 H 784" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
+
+              <!-- Row 1 Nodes -->
+              <g class="gk-node" data-gk-node="chat">
+                <rect x="28" y="40" width="172" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="44" y="67" fill="#17181a" font-size="15" font-weight="600">日常聊天入口</text>
+                <text x="44" y="86" fill="#52504a" font-size="12">低门槛下发任务</text>
+              </g>
+              <g class="gk-node" data-gk-node="session">
+                <rect x="246" y="40" width="180" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="262" y="67" fill="#17181a" font-size="15" font-weight="600">无状态会话</text>
+                <text x="262" y="86" fill="#52504a" font-size="12">随时可替换不失忆</text>
+              </g>
+              <g class="gk-node is-accent-box" data-gk-node="board">
+                <rect x="476" y="40" width="496" height="60" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.6" />
+                <text x="494" y="67" fill="#17181a" font-size="15" font-weight="650">持久化话题黑板 · Agent Board</text>
+                <text x="494" y="86" fill="#1e4d6b" font-size="12.5">持久化黑板路由 · 事件订阅唤醒 · 并发话题状态外置隔离</text>
+              </g>
+
+              <!-- Row 2: Board Keeper 3-level Cascade -->
+              <g class="gk-node gk-tier" data-gk-node="l1">
+                <rect x="28" y="164" width="318" height="70" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="44" y="193" fill="#17181a" font-size="15" font-weight="650">L1　原会话续推</text>
+                <text x="44" y="215" fill="#52504a" font-size="12.5">第一级：轻量中断直接在原会话续跑</text>
+              </g>
+              <g class="gk-node gk-tier" data-gk-node="l2">
+                <rect x="372" y="164" width="272" height="70" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="388" y="193" fill="#17181a" font-size="15" font-weight="650">L2　结构化交接换会话</text>
+                <text x="388" y="215" fill="#52504a" font-size="12.5">第二级：从黑板拉取状态换新会话</text>
+              </g>
+              <g class="gk-node gk-tier is-accent-box" data-gk-node="l3">
+                <rect x="676" y="164" width="296" height="70" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.5" />
+                <text x="692" y="193" fill="#17181a" font-size="15" font-weight="650">L3　模型动态升级</text>
+                <text x="692" y="215" fill="#1e4d6b" font-size="12.5">第三级：连续受阻时升级模型接力</text>
+              </g>
+
+              <!-- Row 3: Delivery Pipeline -->
+              <g class="gk-node gk-pipe" data-gk-node="p1">
+                <rect x="28" y="288" width="220" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+                <text x="46" y="321" fill="#17181a" font-size="15" font-weight="600">1　问题定位</text>
+              </g>
+              <g class="gk-node gk-pipe" data-gk-node="p2">
+                <rect x="282" y="288" width="218" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+                <text x="300" y="321" fill="#17181a" font-size="15" font-weight="600">2　代码实现</text>
+              </g>
+              <g class="gk-node gk-pipe" data-gk-node="p3">
+                <rect x="534" y="288" width="218" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+                <text x="552" y="321" fill="#17181a" font-size="15" font-weight="600">3　实机验证</text>
+              </g>
+              <g class="gk-node gk-pipe is-pass-box" data-gk-node="p4">
+                <rect x="786" y="288" width="186" height="56" fill="#e3f0ea" stroke="#1b6246" stroke-width="1.5" />
+                <text x="804" y="321" fill="#17181a" font-size="15" font-weight="650">4　代码审查</text>
+              </g>
+
+              <!-- Row 4: Memory layer -->
+              <g class="gk-node" data-gk-node="memory">
+                <rect x="28" y="362" width="944" height="44" fill="#f3f1eb" stroke="#b7b2a6" stroke-width="1.2" />
+                <text x="46" y="389" fill="#17181a" font-size="13.5" font-weight="600">底层支撑：三层隔离记忆 · Reflexion 易错点检索注入</text>
+                <text x="954" y="389" text-anchor="end" fill="#1e4d6b" font-size="13.5" font-weight="700">自动交付 230+ 任务</text>
+              </g>
+
+              <!-- Animated Task Packet Marker -->
+              <g id="gk-packet" transform="translate(114, 70)">
+                <circle class="gk-packet-halo" r="13" fill="rgba(30,77,107,0.18)" />
+                <circle class="gk-packet-core" r="6" fill="#1e4d6b" stroke="#fbfaf7" stroke-width="2" />
+              </g>
             </svg>
           </div>
-          <div class="diagram diagram-mobile">
-            <svg viewBox="0 0 360 560" role="img" aria-labelledby="grokko-title-m grokko-desc-m">
-              <title id="grokko-title-m">Agent Board 与 Board Keeper</title>
-              <desc id="grokko-desc-m">手机版：黑板、三级中断处理和交付步骤。</desc>
-              <rect width="360" height="560" fill="#fbfaf7" />
-              <text x="16" y="28" fill="#1e4d6b" font-size="15" font-family="sans-serif">会话与黑板</text>
-              <rect x="16" y="42" width="328" height="48" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">日常聊天 → 无状态会话</text>
-              <rect x="16" y="102" width="328" height="56" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="28" y="126" fill="#1c1c1c" font-size="15" font-family="sans-serif">Agent Board 持久化话题</text>
-              <text x="28" y="146" fill="#5f5c56" font-size="13" font-family="sans-serif">黑板路由 · 事件订阅唤醒</text>
 
-              <text x="16" y="192" fill="#1e4d6b" font-size="15" font-family="sans-serif">Board Keeper</text>
-              <rect x="16" y="206" width="328" height="44" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="234" fill="#1c1c1c" font-size="15" font-family="sans-serif">1　原会话续推</text>
-              <rect x="16" y="260" width="328" height="44" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="288" fill="#1c1c1c" font-size="15" font-family="sans-serif">2　结构化交接换会话</text>
-              <rect x="16" y="314" width="328" height="44" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
-              <text x="28" y="342" fill="#1c1c1c" font-size="15" font-family="sans-serif">3　模型动态升级</text>
-
-              <text x="16" y="392" fill="#1e4d6b" font-size="15" font-family="sans-serif">交付</text>
-              <rect x="16" y="406" width="328" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="432" fill="#1c1c1c" font-size="14" font-family="sans-serif">定位 → 实现 → 实机验证 → 代码审查</text>
-              <text x="28" y="454" fill="#5f5c56" font-size="13" font-family="sans-serif">自动交付 230+ 任务</text>
-              <rect x="16" y="482" width="328" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="508" fill="#1c1c1c" font-size="14" font-family="sans-serif">三层隔离记忆</text>
-              <text x="28" y="528" fill="#1c1c1c" font-size="14" font-family="sans-serif">Reflexion 易错点检索注入</text>
-            </svg>
+          <div class="lab-foot">
+            <p class="lab-status" id="grokko-status-text" role="status" aria-live="polite">
+              话题状态持久化在 Agent Board，中断后按 L1 原会话续推 → L2 结构化交接换会话 → L3 模型动态升级恢复并完成交付。
+            </p>
+            <div class="lab-kpi-inline">
+              <span>端到端自动交付</span>
+              <strong id="grokko-task-count">230+</strong>
+              <span>任务</span>
+            </div>
           </div>
-          <figcaption>图 2　话题状态放在黑板上，中断按三级顺序处理。</figcaption>
-        </figure>
+        </div>
       </section>
 
+      <!-- ==================== 03 AI TOOLS (15 ITEMS, 7,318) ==================== -->
       <section class="section" id="tools">
         <div class="section-head">
           <p class="section-index">03</p>
           <div>
+            <p class="section-kicker">15 AI TOOLS · 7,318 DOWNLOADS</p>
             <h2>我做过的 AI 工具</h2>
           </div>
         </div>
+
         <div class="prose">
-          <p>共 15 个：11 个 Skill、2 个扩展应用、2 个 MCP 服务，总下载 7,318 次。用得最多的是编码能力评测、代码库梳理和任务编排。</p>
+          <p>
+            共 <strong>15</strong> 个作品：<strong>11</strong> 个 Skill、<strong>2</strong> 个扩展应用、<strong>2</strong>
+            个 MCP 服务，原平台合计下载 <strong>7,318</strong> 次。用得最多的是编码能力评测、代码库梳理与任务编排。
+          </p>
+          <p class="note">
+            注：7,318 为以上 15 个作品的原平台下载合计，与第 01 节内部零代码 Skill 分开统计；eval-coding-capability-share 按原平台缩写显示为 1.1k。
+          </p>
         </div>
-        <ul class="tools" aria-label="主要工具，按下载量排序">
-            <li>
-              <div class="tool-name"><b translate="no">eval-coding-capability-share</b><em>Skill</em></div>
-              <p>让 Agent 独立重做示例任务，再对比实现结果，找出可改进的编码方式。</p>
-              <strong><span class="sr-only">下载量 </span>1.1k</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 100.0%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">auto-explorer-kit</b><em>Skill</em></div>
-              <p>让 Agent 定期梳理代码库，帮助读懂目录结构和模块关系。</p>
-              <strong><span class="sr-only">下载量 </span>944</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 85.8%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">workflow-generic-runner</b><em>Skill</em></div>
-              <p>把复杂任务拆成执行计划，确认后按依赖顺序推进并复核结果。</p>
-              <strong><span class="sr-only">下载量 </span>929</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 84.5%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">weekly-planner</b><em>Skill</em></div>
-              <p>把需求和缺陷整理成每周工作计划，确认后按步骤推进。</p>
-              <strong><span class="sr-only">下载量 </span>911</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 82.8%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">grokko</b><em>扩展应用</em></div>
-              <p>通过对话把任务交给 AI 团队，跟进成员的分工与进度。</p>
-              <strong><span class="sr-only">下载量 </span>822</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 74.7%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">inbox-digest</b><em>扩展应用</em></div>
-              <p>把聊天消息整理成摘要。</p>
-              <strong><span class="sr-only">下载量 </span>683</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 62.1%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">message-digest</b><em>Skill</em></div>
-              <p>从多条消息中提炼关键信息，生成可快速浏览的摘要。</p>
-              <strong><span class="sr-only">下载量 </span>606</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 55.1%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">performance-review-writer</b><em>Skill</em></div>
-              <p>把工作成果与个人贡献整理成绩效总结初稿。</p>
-              <strong><span class="sr-only">下载量 </span>551</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 50.1%"></i></span>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">ui-design-pro</b><em>Skill</em></div>
-              <p>从色彩、排版和间距入手设计界面，也覆盖动效、交互和组件模式。</p>
-              <strong><span class="sr-only">下载量 </span>547</strong>
-              <span class="tool-bar" aria-hidden="true"><i style="width: 49.7%"></i></span>
-            </li>
-        </ul>
-        <details class="detail">
-          <summary>其余 6 个工具</summary>
-          <div class="detail-body">
-            <ul class="tools tools-rest">
-            <li>
-              <div class="tool-name"><b translate="no">agent-crew</b><em>Skill</em></div>
-              <p>让多个 Agent 分别负责协调、执行与复核，协作完成复杂任务。</p>
-              <strong><span class="sr-only">下载量 </span>129</strong>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">agentmemory-public</b><em>MCP</em></div>
-              <p>无需调用大语言模型，也能为 Agent 保存经验、检索历史记录并匹配技能。</p>
-              <strong><span class="sr-only">下载量 </span>66</strong>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">laya</b><em>MCP</em></div>
-              <p>接收状态信息，快速返回分类、评分或是非判断等结构化结果。</p>
-              <strong><span class="sr-only">下载量 </span>14</strong>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">solo-agent</b><em>Skill</em></div>
-              <p>让当前 Agent 直接完成适合独立处理的任务，不额外派发给其他 Agent。</p>
-              <strong><span class="sr-only">下载量 </span>4</strong>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">node-graph-author</b><em>Skill</em></div>
-              <p>把自然语言需求整理成节点与连线，输出结构化的节点图 JSON。</p>
-              <strong><span class="sr-only">下载量 </span>3</strong>
-            </li>
-            <li>
-              <div class="tool-name"><b translate="no">workspace-sync</b><em>Skill</em></div>
-              <p>在不同工作区之间同步技能、工具配置和快捷方式。</p>
-              <strong><span class="sr-only">下载量 </span>3</strong>
-            </li>
-            </ul>
+
+        <div class="lab-card" id="tools-explorer">
+          <div class="tools-toolbar">
+            <div class="tools-filters" role="group" aria-label="按工具类型筛选">
+              <button type="button" class="filter-btn is-active" data-tool-filter="all" aria-pressed="true">
+                全部 <span>15</span>
+              </button>
+              <button type="button" class="filter-btn" data-tool-filter="Skill" aria-pressed="false">
+                Skill <span>11</span>
+              </button>
+              <button type="button" class="filter-btn" data-tool-filter="扩展应用" aria-pressed="false">
+                扩展应用 <span>2</span>
+              </button>
+              <button type="button" class="filter-btn" data-tool-filter="MCP" aria-pressed="false">
+                MCP <span>2</span>
+              </button>
+            </div>
+
+            <div class="tools-view-switch" role="group" aria-label="图表模式切换">
+              <button type="button" class="pill-btn is-active" data-tool-view="bars" aria-pressed="true">条形竞速</button>
+              <button type="button" class="pill-btn" data-tool-view="bubbles" aria-pressed="false">气泡图谱</button>
+              <button type="button" class="ctrl-btn" id="tools-replay-btn">重播竞速</button>
+            </div>
           </div>
-        </details>
-        <p class="note">右侧数字为下载次数；1.1k 是平台显示的缩写。</p>
+
+          <div class="tools-summary-bar" role="status" aria-live="polite" id="tools-summary-bar">
+            <span>当前视图：<strong>全部 15 个工具</strong>（默认主列高下载 9 个，其余 6 个收起在下方）</span>
+            <span class="tools-total-chip">15 个作品合计 <strong>7,318</strong> 下载</span>
+          </div>
+
+          <!-- Interactive Bubble Chart Panel (rendered by JS when switched to bubbles) -->
+          <div class="tools-bubble-panel" id="tools-bubble-panel" hidden>
+            <div class="bubble-stage">
+              <svg
+                id="tools-bubble-svg"
+                viewBox="0 0 920 440"
+                role="img"
+                aria-label="15 个 AI 工具按下载量比例绘制的气泡图谱，点按气泡查看用途"
+              ></svg>
+            </div>
+            <div class="bubble-inspector" id="bubble-inspector" role="status" aria-live="polite">
+              <div class="bubble-inspector-head">
+                <strong translate="no" id="bi-name">eval-coding-capability-share</strong>
+                <span class="type-badge" id="bi-type">Skill</span>
+                <span class="bi-count" id="bi-downloads">1.1k 下载</span>
+              </div>
+              <p id="bi-desc">让 Agent 独立重做示例任务，再对比实现结果，找出可改进的编码方式。</p>
+            </div>
+            <div class="bubble-legend">
+              <span><i class="dot-skill"></i>Skill (11)</span>
+              <span><i class="dot-ext"></i>扩展应用 (2)</span>
+              <span><i class="dot-mcp"></i>MCP (2)</span>
+              <span class="legend-note">圆面积按下载量换算；低下载 6 项在右侧低饱和区展示</span>
+            </div>
+          </div>
+
+          <!-- Bar Race & Semantic List Panel (always present in HTML for No-JS & Print) -->
+          <div class="tools-bar-panel" id="tools-bar-panel">
+            <ul class="tools-race-list" id="tools-primary-list" aria-label="主要 AI 工具按下载量排序">
+              <li class="tool-item" data-name="eval-coding-capability-share" data-type="Skill" data-downloads="1100" data-label="1.1k" data-tier="major" style="--ratio: 1.000">
+                <button type="button" class="tool-row-btn" aria-expanded="true" aria-controls="tool-desc-1">
+                  <span class="tool-meta">
+                    <b translate="no">eval-coding-capability-share</b>
+                    <em class="type-badge is-skill">Skill</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>1.1k</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-1">
+                  <p>让 Agent 独立重做示例任务，再对比实现结果，找出可改进的编码方式。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="auto-explorer-kit" data-type="Skill" data-downloads="944" data-label="944" data-tier="major" style="--ratio: 0.858">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-2">
+                  <span class="tool-meta">
+                    <b translate="no">auto-explorer-kit</b>
+                    <em class="type-badge is-skill">Skill</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>944</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-2">
+                  <p>让 Agent 定期梳理代码库，帮助读懂目录结构和模块关系。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="workflow-generic-runner" data-type="Skill" data-downloads="929" data-label="929" data-tier="major" style="--ratio: 0.845">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-3">
+                  <span class="tool-meta">
+                    <b translate="no">workflow-generic-runner</b>
+                    <em class="type-badge is-skill">Skill</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>929</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-3">
+                  <p>把复杂任务拆成执行计划，确认后按依赖顺序推进并复核结果。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="weekly-planner" data-type="Skill" data-downloads="911" data-label="911" data-tier="major" style="--ratio: 0.828">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-4">
+                  <span class="tool-meta">
+                    <b translate="no">weekly-planner</b>
+                    <em class="type-badge is-skill">Skill</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>911</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-4">
+                  <p>把需求和缺陷整理成每周工作计划，确认后按步骤推进。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="grokko" data-type="扩展应用" data-downloads="822" data-label="822" data-tier="major" style="--ratio: 0.747">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-5">
+                  <span class="tool-meta">
+                    <b translate="no">grokko</b>
+                    <em class="type-badge is-ext">扩展应用</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-ext"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>822</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-5">
+                  <p>通过对话把任务交给 AI 团队，跟进成员的分工与进度。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="inbox-digest" data-type="扩展应用" data-downloads="683" data-label="683" data-tier="major" style="--ratio: 0.621">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-6">
+                  <span class="tool-meta">
+                    <b translate="no">inbox-digest</b>
+                    <em class="type-badge is-ext">扩展应用</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-ext"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>683</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-6">
+                  <p>把聊天消息整理成摘要。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="message-digest" data-type="Skill" data-downloads="606" data-label="606" data-tier="major" style="--ratio: 0.551">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-7">
+                  <span class="tool-meta">
+                    <b translate="no">message-digest</b>
+                    <em class="type-badge is-skill">Skill</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>606</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-7">
+                  <p>从多条消息中提炼关键信息，生成可快速浏览的摘要。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="performance-review-writer" data-type="Skill" data-downloads="551" data-label="551" data-tier="major" style="--ratio: 0.501">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-8">
+                  <span class="tool-meta">
+                    <b translate="no">performance-review-writer</b>
+                    <em class="type-badge is-skill">Skill</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>551</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-8">
+                  <p>把工作成果与个人贡献整理成绩效总结初稿。</p>
+                </div>
+              </li>
+
+              <li class="tool-item" data-name="ui-design-pro" data-type="Skill" data-downloads="547" data-label="547" data-tier="major" style="--ratio: 0.497">
+                <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-9">
+                  <span class="tool-meta">
+                    <b translate="no">ui-design-pro</b>
+                    <em class="type-badge is-skill">Skill</em>
+                  </span>
+                  <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                  <strong class="tool-num"><span class="sr-only">下载量 </span>547</strong>
+                  <span class="tool-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="tool-desc" id="tool-desc-9">
+                  <p>从色彩、排版和间距入手设计界面，也覆盖动效、交互和组件模式。</p>
+                </div>
+              </li>
+            </ul>
+
+            <details class="detail tools-rest-disclosure" id="tools-rest-disclosure">
+              <summary>其余 6 个低下载工具（含 2 个 MCP 与 4 个 Skill）</summary>
+              <div class="detail-body">
+                <ul class="tools-race-list tools-rest-list" id="tools-rest-list" aria-label="其余 6 个工具">
+                  <li class="tool-item is-minor" data-name="agent-crew" data-type="Skill" data-downloads="129" data-label="129" data-tier="minor" style="--ratio: 0.117">
+                    <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-10">
+                      <span class="tool-meta">
+                        <b translate="no">agent-crew</b>
+                        <em class="type-badge is-skill">Skill</em>
+                      </span>
+                      <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                      <strong class="tool-num"><span class="sr-only">下载量 </span>129</strong>
+                      <span class="tool-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="tool-desc" id="tool-desc-10">
+                      <p>让多个 Agent 分别负责协调、执行与复核，协作完成复杂任务。</p>
+                    </div>
+                  </li>
+
+                  <li class="tool-item is-minor" data-name="agentmemory-public" data-type="MCP" data-downloads="66" data-label="66" data-tier="minor" style="--ratio: 0.060">
+                    <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-11">
+                      <span class="tool-meta">
+                        <b translate="no">agentmemory-public</b>
+                        <em class="type-badge is-mcp">MCP</em>
+                      </span>
+                      <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-mcp"></i></span>
+                      <strong class="tool-num"><span class="sr-only">下载量 </span>66</strong>
+                      <span class="tool-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="tool-desc" id="tool-desc-11">
+                      <p>无需调用大语言模型，也能为 Agent 保存经验、检索历史记录并匹配技能。</p>
+                    </div>
+                  </li>
+
+                  <li class="tool-item is-minor" data-name="laya" data-type="MCP" data-downloads="14" data-label="14" data-tier="minor" style="--ratio: 0.013">
+                    <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-12">
+                      <span class="tool-meta">
+                        <b translate="no">laya</b>
+                        <em class="type-badge is-mcp">MCP</em>
+                      </span>
+                      <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-mcp"></i></span>
+                      <strong class="tool-num"><span class="sr-only">下载量 </span>14</strong>
+                      <span class="tool-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="tool-desc" id="tool-desc-12">
+                      <p>接收状态信息，快速返回分类、评分或是非判断等结构化结果。</p>
+                    </div>
+                  </li>
+
+                  <li class="tool-item is-minor" data-name="solo-agent" data-type="Skill" data-downloads="4" data-label="4" data-tier="minor" style="--ratio: 0.004">
+                    <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-13">
+                      <span class="tool-meta">
+                        <b translate="no">solo-agent</b>
+                        <em class="type-badge is-skill">Skill</em>
+                      </span>
+                      <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                      <strong class="tool-num"><span class="sr-only">下载量 </span>4</strong>
+                      <span class="tool-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="tool-desc" id="tool-desc-13">
+                      <p>让当前 Agent 直接完成适合独立处理的任务，不额外派发给其他 Agent。</p>
+                    </div>
+                  </li>
+
+                  <li class="tool-item is-minor" data-name="node-graph-author" data-type="Skill" data-downloads="3" data-label="3" data-tier="minor" style="--ratio: 0.003">
+                    <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-14">
+                      <span class="tool-meta">
+                        <b translate="no">node-graph-author</b>
+                        <em class="type-badge is-skill">Skill</em>
+                      </span>
+                      <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                      <strong class="tool-num"><span class="sr-only">下载量 </span>3</strong>
+                      <span class="tool-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="tool-desc" id="tool-desc-14">
+                      <p>把自然语言需求整理成节点与连线，输出结构化的节点图 JSON。</p>
+                    </div>
+                  </li>
+
+                  <li class="tool-item is-minor" data-name="workspace-sync" data-type="Skill" data-downloads="3" data-label="3" data-tier="minor" style="--ratio: 0.003">
+                    <button type="button" class="tool-row-btn" aria-expanded="false" aria-controls="tool-desc-15">
+                      <span class="tool-meta">
+                        <b translate="no">workspace-sync</b>
+                        <em class="type-badge is-skill">Skill</em>
+                      </span>
+                      <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
+                      <strong class="tool-num"><span class="sr-only">下载量 </span>3</strong>
+                      <span class="tool-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div class="tool-desc" id="tool-desc-15">
+                      <p>在不同工作区之间同步技能、工具配置和快捷方式。</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
       </section>
 
+      <!-- ==================== 04 WANXIANG & GAS ==================== -->
       <section class="section" id="wanxiang">
         <div class="section-head">
           <p class="section-index">04</p>
           <div>
-            <h2>万象馆鱼群路径离线烘焙与生物 GAS 架构</h2>
+            <p class="section-kicker">OFFLINE BAKING · FRAME BUDGET · GAS</p>
+            <h2>万象馆路径离线烘焙与生物 GAS 架构</h2>
           </div>
         </div>
+
         <div class="prose">
-          <p>多鱼群路径求解与避障放在运行时，单帧开销过高。</p>
           <p>
-            独立负责「万象馆」核心玩法。把多鱼群三维路径求解与避障前移到编辑器离线预烘焙，运行时只做样条采样与骨骼转向融合。同期把生物与捕虫/赶海系统迁到
-            GAS，拆成「Ability 事件决策 + 模块化 Behavior + Motor 运动」，并做几何轨迹参数同步。
+            多鱼群三维路径求解与避障放在运行时，单帧开销过高。独立负责「万象馆」核心玩法，将路径求解与避障前移到编辑器离线预烘焙，运行时只做样条采样与骨骼转向融合，单帧耗时由
+            <strong>8.63 ms</strong> 降至 <strong>0.43 ms</strong>，下降 <strong>95%（Editor 实测）</strong>。
+          </p>
+          <p>
+            同期主导生物与捕虫/赶海系统向 GAS 架构迁移，拆成「Ability 事件决策 + 模块化 Behavior + Motor 运动」，并做几何轨迹参数同步。
           </p>
         </div>
 
-        <figure class="figure">
-          <div class="diagram diagram-desktop">
-            <svg viewBox="0 0 1040 400" role="img" aria-labelledby="wx-title wx-desc">
-              <title id="wx-title">万象馆离线烘焙与运行时采样</title>
-              <desc id="wx-desc">编辑器离线求解路径与避障，运行时只采样样条。Editor 实测单帧耗时从 8.63 毫秒降到 0.43 毫秒，下降 95%。</desc>
-              <rect width="1040" height="400" fill="#fbfaf7" />
-              <rect x="24" y="28" width="480" height="188" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="40" y="56" fill="#1e4d6b" font-size="13" font-family="sans-serif">编辑器 · 离线</text>
-              <text x="40" y="84" fill="#1c1c1c" font-size="18" font-family="sans-serif">预烘焙</text>
-              <rect x="40" y="104" width="210" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
-              <text x="52" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">三维路径求解</text>
-              <rect x="266" y="104" width="214" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
-              <text x="278" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">避障前移</text>
-              <rect x="40" y="160" width="440" height="36" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.2" />
-              <text x="52" y="184" fill="#1c1c1c" font-size="14" font-family="sans-serif">离线预烘焙路径结果</text>
-
-              <rect x="536" y="28" width="480" height="188" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="552" y="56" fill="#1e4d6b" font-size="13" font-family="sans-serif">运行时</text>
-              <text x="552" y="84" fill="#1c1c1c" font-size="18" font-family="sans-serif">只做采样</text>
-              <rect x="552" y="104" width="210" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
-              <text x="564" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">样条采样</text>
-              <rect x="778" y="104" width="214" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
-              <text x="790" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">骨骼转向融合</text>
-              <rect x="552" y="160" width="440" height="36" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.2" />
-              <text x="564" y="184" fill="#1c1c1c" font-size="14" font-family="sans-serif">不再在单帧里重求解</text>
-
-              <path d="M504 122 H536" stroke="#1c1c1c" stroke-width="1.2" />
-
-              <text x="24" y="260" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时（Editor 实测）</text>
-              <text x="24" y="292" fill="#1c1c1c" font-size="14" font-family="sans-serif">优化前</text>
-              <rect x="100" y="278" width="720" height="16" fill="#8a8680" />
-              <text x="836" y="292" fill="#1c1c1c" font-size="14" font-family="sans-serif">8.63 ms</text>
-              <text x="24" y="332" fill="#1c1c1c" font-size="14" font-family="sans-serif">优化后</text>
-              <rect x="100" y="318" width="36" height="16" fill="#1e4d6b" />
-              <text x="836" y="332" fill="#1c1c1c" font-size="14" font-family="sans-serif">0.43 ms</text>
-              <text x="24" y="372" fill="#1e4d6b" font-size="14" font-family="sans-serif">单帧耗时下降 95%</text>
-            </svg>
+        <!-- Showcase 4: 8.63ms vs 0.43ms Frame-Budget Race (NO fish / NO swimming demo) -->
+        <div class="lab-card" id="wx-race-card">
+          <div class="lab-head">
+            <div class="lab-title-group">
+              <span class="lab-tag">Editor 实测 · 慢放示意按真实比例换算</span>
+              <h3>单帧耗时同场竞速：8.63 ms vs 0.43 ms</h3>
+            </div>
+            <div class="lab-controls">
+              <div class="step-pills" role="group" aria-label="选择时间标尺">
+                <button type="button" class="pill-btn is-active" data-wx-scale="budget" aria-pressed="true">60fps 参照（16.67ms）</button>
+                <button type="button" class="pill-btn" data-wx-scale="direct" aria-pressed="false">直接对比（8.63ms）</button>
+              </div>
+              <button type="button" class="ctrl-btn" id="wx-race-btn">再次竞速</button>
+            </div>
           </div>
-          <div class="diagram diagram-mobile">
-            <svg viewBox="0 0 360 430" role="img" aria-labelledby="wx-title-m wx-desc-m">
-              <title id="wx-title-m">万象馆离线烘焙与运行时采样</title>
-              <desc id="wx-desc-m">手机版：编辑器烘焙、运行时采样和 Editor 实测单帧耗时对比：8.63 毫秒降到 0.43 毫秒。</desc>
-              <rect width="360" height="430" fill="#fbfaf7" />
-              <rect x="16" y="16" width="328" height="120" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="42" fill="#1e4d6b" font-size="14" font-family="sans-serif">编辑器 · 离线预烘焙</text>
-              <text x="28" y="70" fill="#1c1c1c" font-size="15" font-family="sans-serif">三维路径求解</text>
-              <text x="28" y="94" fill="#1c1c1c" font-size="15" font-family="sans-serif">避障前移</text>
-              <text x="28" y="118" fill="#5f5c56" font-size="13" font-family="sans-serif">得到可采样路径</text>
 
-              <rect x="16" y="152" width="328" height="100" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-              <text x="28" y="178" fill="#1e4d6b" font-size="14" font-family="sans-serif">运行时</text>
-              <text x="28" y="206" fill="#1c1c1c" font-size="15" font-family="sans-serif">样条采样</text>
-              <text x="28" y="230" fill="#1c1c1c" font-size="15" font-family="sans-serif">骨骼转向融合</text>
+          <div class="race-arena" id="wx-race-arena" data-scale="budget">
+            <div class="race-ruler" aria-hidden="true">
+              <span>0 ms</span>
+              <span id="wx-tick-1">4.17 ms</span>
+              <span id="wx-tick-2">8.33 ms</span>
+              <span id="wx-tick-3">12.50 ms</span>
+              <span id="wx-tick-max" class="is-ref">16.67 ms 参照线</span>
+            </div>
 
-              <text x="16" y="286" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时（Editor 实测）</text>
-              <text x="16" y="318" fill="#1c1c1c" font-size="14" font-family="sans-serif">优化前 8.63 ms</text>
-              <rect x="16" y="328" width="328" height="14" fill="#8a8680" />
-              <text x="16" y="368" fill="#1c1c1c" font-size="14" font-family="sans-serif">优化后 0.43 ms</text>
-              <rect x="16" y="378" width="16" height="14" fill="#1e4d6b" />
-              <text x="16" y="416" fill="#1e4d6b" font-size="14" font-family="sans-serif">下降 95%</text>
-            </svg>
+            <div class="race-tracks">
+              <!-- Vertical 16.67ms reference line -->
+              <div class="ref-line" id="wx-ref-line" aria-hidden="true">
+                <span>16.67 ms 参照线（60fps 帧预算）</span>
+              </div>
+              <!-- Sweeping synchronized race playhead -->
+              <div class="race-playhead" id="wx-playhead" aria-hidden="true">
+                <em id="wx-clock">8.63 ms</em>
+              </div>
+
+              <div class="race-row">
+                <div class="race-row-head">
+                  <strong>优化前 · 运行时路径求解与避障</strong>
+                  <span class="race-val is-before" id="wx-val-before">8.63 ms</span>
+                </div>
+                <div class="race-track">
+                  <div class="race-bar is-before" id="wx-bar-before"></div>
+                </div>
+                <div class="race-row-foot">
+                  <span id="wx-note-before">占 16.67 ms 参照帧预算 51.8%</span>
+                  <span class="race-state" id="wx-state-before">耗时 8.63 ms</span>
+                </div>
+              </div>
+
+              <div class="race-row">
+                <div class="race-row-head">
+                  <strong>优化后 · 编辑器离线烘焙 + 运行时样条采样</strong>
+                  <span class="race-val is-after" id="wx-val-after">0.43 ms</span>
+                </div>
+                <div class="race-track">
+                  <div class="race-bar is-after" id="wx-bar-after"></div>
+                </div>
+                <div class="race-row-foot">
+                  <span id="wx-note-after">仅占 16.67 ms 参照帧预算 2.6% · 释放 8.20 ms</span>
+                  <span class="race-state is-done" id="wx-state-after">0.43 ms 完成（下降 95%）</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <figcaption>图 3　路径求解与避障留在编辑器，运行时只采样。</figcaption>
-        </figure>
+
+          <!-- Pure architectural pipeline (No fish visuals) -->
+          <div class="arch-split" aria-label="计算前移与 GAS 解耦结构">
+            <div class="arch-box">
+              <p class="arch-kicker">编辑器离线阶段 · 计算前移</p>
+              <div class="arch-chips">
+                <span>三维路径求解</span>
+                <span>避障预计算</span>
+                <span class="is-accent">离线预烘焙数据</span>
+              </div>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">→</div>
+            <div class="arch-box">
+              <p class="arch-kicker">客户端运行时 · 轻量采样</p>
+              <div class="arch-chips">
+                <span>样条采样</span>
+                <span>骨骼转向融合</span>
+                <span class="is-pass">单帧 0.43 ms（Editor 实测）</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="gas-strip" aria-label="生物 GAS 架构三层解耦">
+            <span class="gas-label">生物 GAS 架构</span>
+            <div class="gas-layers">
+              <span>Ability 事件决策</span>
+              <i>+</i>
+              <span>模块化 Behavior</span>
+              <i>+</i>
+              <span>Motor 运动</span>
+              <i>·</i>
+              <span>几何轨迹参数同步</span>
+            </div>
+          </div>
+        </div>
       </section>
 
+      <!-- ==================== 05 CLIENT FRAMEWORK ==================== -->
       <section class="section" id="client">
         <div class="section-head">
           <p class="section-index">05</p>
           <div>
+            <p class="section-kicker">CORE FRAMEWORK · SYNC · ZERO GC</p>
             <h2>商业游戏客户端底层框架</h2>
           </div>
         </div>
-        <div class="prose">
-          <p>交互、联机同步和资源装配如果各写一套，配表和状态还原会很难收口。</p>
+
+        <div class="client-grid">
+          <!-- Card 1: 通用交互框架 + 配表 -60% mini chart -->
+          <article class="client-card" id="client-interact">
+            <div class="client-card-head">
+              <h3>通用交互框架</h3>
+              <span class="role-badge">从 0 到 1 设计</span>
+            </div>
+            <p>
+              覆盖槽位评分、配置模板继承、落点脱困与 IK/相机衔接；统一玩家与 NPC 交互状态机后，单家具配表量减少
+              <strong>60%</strong>。
+            </p>
+            <div class="micro-chart" aria-label="单家具配表量减少 60% 小型图表">
+              <div class="micro-chart-head">
+                <span>单家具配表量</span>
+                <strong>-60%（100% → 40%）</strong>
+              </div>
+              <div class="quota-blocks" aria-hidden="true">
+                <i class="is-kept"></i>
+                <i class="is-kept"></i>
+                <i class="is-kept"></i>
+                <i class="is-kept"></i>
+                <i class="is-cut"></i>
+                <i class="is-cut"></i>
+                <i class="is-cut"></i>
+                <i class="is-cut"></i>
+                <i class="is-cut"></i>
+                <i class="is-cut"></i>
+              </div>
+              <div class="micro-bars">
+                <div class="micro-bar-row">
+                  <span>原配表</span>
+                  <div class="micro-track"><i class="is-muted" style="--w: 1.00"></i></div>
+                  <em>100%</em>
+                </div>
+                <div class="micro-bar-row">
+                  <span>现配表</span>
+                  <div class="micro-track"><i class="is-accent" style="--w: 0.40"></i></div>
+                  <em>40%</em>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Prefab 管线与 AiQuery + 30% & 0 GC mini chart -->
+          <article class="client-card" id="client-aiquery">
+            <div class="client-card-head">
+              <h3>Prefab 管线与 NPC AiQuery</h3>
+              <span class="role-badge">搭建 / 定制</span>
+            </div>
+            <p>
+              搭建「Art → Origin → Res」三层 Prefab 自动化装配与挂点烘焙管线；定制 NPC 交互 AiQuery 低耗搜索策略，耗时降至
+              <strong>30%</strong>，且 <strong>0 GC</strong>。
+            </p>
+            <div class="micro-chart" aria-label="AiQuery 搜索耗时降至 30% 且 0 GC 小型图表">
+              <div class="micro-chart-head">
+                <span>AiQuery 搜索耗时与内存分配</span>
+                <strong>降至 30% · 0 GC</strong>
+              </div>
+              <div class="micro-bars">
+                <div class="micro-bar-row">
+                  <span>原耗时</span>
+                  <div class="micro-track"><i class="is-muted" style="--w: 1.00"></i></div>
+                  <em>100%</em>
+                </div>
+                <div class="micro-bar-row">
+                  <span>现耗时</span>
+                  <div class="micro-track"><i class="is-accent" style="--w: 0.30"></i></div>
+                  <em>30%</em>
+                </div>
+              </div>
+              <div class="zero-gc-strip" aria-hidden="true">
+                <span class="zero-gc-label">GC 分配曲线（示意）</span>
+                <svg viewBox="0 0 260 26" class="zero-gc-svg">
+                  <line x1="0" y1="20" x2="260" y2="20" stroke="#d4d0c6" stroke-dasharray="3 3" />
+                  <path class="zero-gc-line" d="M 0 20 L 260 20" stroke="#1f6a4d" stroke-width="2.2" fill="none" />
+                  <circle class="zero-gc-dot" cx="250" cy="20" r="3.5" fill="#1f6a4d" />
+                </svg>
+                <strong class="zero-gc-val">0 GC</strong>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: 多人联机玩法 -->
+          <article class="client-card">
+            <div class="client-card-head">
+              <h3>多人联机玩法与弱网恢复</h3>
+              <span class="role-badge">主导</span>
+            </div>
+            <p>
+              主导双人座椅、跷跷板、烹饪、服装盲盒等联机玩法。设计「离散事件转发 + 状态快照恢复」机制，处理多状态动作协同与弱网断线重连后的状态还原。
+            </p>
+            <div class="chip-flow">
+              <span>离散事件转发</span>
+              <i>+</i>
+              <span>状态快照恢复</span>
+              <i>→</i>
+              <span class="is-accent">弱网断线还原</span>
+            </div>
+          </article>
+
+          <!-- Card 4: GameplayTag 与状态记忆 -->
+          <article class="client-card">
+            <div class="client-card-head">
+              <h3>GameplayTag 与状态记忆</h3>
+              <span class="role-badge">负责</span>
+            </div>
+            <p>
+              负责新框架 GameplayTag 系统（树状与键值数据容器编辑器、代码生成、内存池化）；改造状态记忆系统（粘包合并、键值容器重构、与实体解耦），支撑跨模块状态持久化与联机共享。
+            </p>
+            <div class="chip-flow">
+              <span>数据容器编辑器</span>
+              <span>代码生成</span>
+              <span>内存池化</span>
+              <span>实体解耦</span>
+            </div>
+          </article>
         </div>
 
-        <h3>通用交互框架</h3>
-        <div class="prose">
-          <p>
-            从 0 到 1 设计客户端通用交互系统：槽位评分、配置模板继承、落点脱困、IK/相机衔接。统一玩家与 NPC
-            交互状态机后，单家具配表量减少 60%。
-          </p>
-        </div>
-
-        <h3>多人联机玩法</h3>
-        <div class="prose">
-          <p>
-            主导双人座椅、跷跷板、烹饪、服装盲盒等联机玩法。用「离散事件转发 + 状态快照恢复」处理多状态动作协同，以及弱网断线重连后的还原。
-          </p>
-        </div>
-
-        <h3>GameplayTag 与状态记忆</h3>
-        <div class="prose">
-          <p>
-            负责 GameplayTag 系统：树状与键值数据容器编辑器、代码生成、内存池化。状态记忆系统做了粘包合并、键值容器重构，并与实体解耦。
-          </p>
-        </div>
-
-        <h3>Prefab 管线与 NPC 查询</h3>
-        <div class="prose">
-          <p>
-            搭建「Art → Origin → Res」三层 Prefab 自动化装配与挂点烘焙管线。定制 NPC 交互 AiQuery 低耗搜索策略，耗时降至 30%，且 0 GC。
-          </p>
-        </div>
-        <div class="bars" aria-label="AiQuery 耗时对比">
-          <div class="bar-row">
-            <span>原来</span>
-            <div class="bar-track"><div class="bar-fill is-muted" style="width: 100%"></div></div>
-            <strong>100%</strong>
-          </div>
-          <div class="bar-row">
-            <span>现在</span>
-            <div class="bar-track"><div class="bar-fill" style="width: 30%"></div></div>
-            <strong>30%</strong>
-          </div>
-        </div>
-
-        <h3>早期项目</h3>
-        <p>指令式控制系统、演出编辑器、特殊交互 UI 控件。</p>
+        <p class="early-line">
+          <strong>早期项目：</strong>负责指令式控制系统设计、演出编辑器开发与特殊交互 UI 控件开发。
+        </p>
       </section>
 
-      <section class="section" id="indie">
+      <!-- ==================== 06 SKILLS ==================== -->
+      <section class="section" id="skills">
         <div class="section-head">
           <p class="section-index">06</p>
           <div>
+            <p class="section-kicker">TECHNICAL STACK</p>
+            <h2>技术栈</h2>
+          </div>
+        </div>
+        <dl class="skill-grid">
+          <dt>语言与底层</dt>
+          <dd>C#（泛型反射、委托事件、内存布局、对象池与零 GC 调优）；常用数据结构、空间索引剪枝算法与面向对象设计模式</dd>
+          <dt>引擎与架构</dt>
+          <dd>Unity 生命周期、AssetBundle / Prefab 资源管线、物理碰撞体系；Playable / Animator / ATL 动画系统（IK、RootMotion 修正、相机过渡）；GAS、FSM、BT 与数据驱动架构</dd>
+          <dt>联机与性能</dt>
+          <dd>多人联机状态同步、事件驱动同步、参数化轨迹确定性推算与弱网断线快照恢复；多角色协同交互、编辑器离线烘焙与零 GC 内存优化</dd>
+          <dt>AI 工程与工具链</dt>
+          <dd>Unity Editor 扩展、代码生成与节点图编译器（IR 设计 / 静态分析 / 自动布局）；多 Agent 协同架构（持久化黑板路由、事件订阅唤醒、确定性中断自愈、三层隔离记忆、Reflexion 易错点检索注入）；面向非程序职能的低门槛 Skill 封装</dd>
+          <dt>教育背景</dt>
+          <dd>华南理工大学 · 软件工程本科，985 / 双一流</dd>
+        </dl>
+      </section>
+
+      <!-- ==================== 07 INDIE / SIDE PROJECTS ==================== -->
+      <section class="section" id="indie">
+        <div class="section-head">
+          <p class="section-index">07</p>
+          <div>
+            <p class="section-kicker">INDEPENDENT ENGINEERING · AI COLLABORATION</p>
             <h2>独立工程实践（业余自驱项目）</h2>
           </div>
         </div>
 
         <h3>实时混音的音频回归</h3>
         <div class="prose">
-          <p>代码由 AI 编写，我负责需求与验收。</p>
+          <p class="attribution-note">代码由 AI 编写，我负责需求与验收。</p>
           <p>
             实时混音在切换、变速和切片衔接时会出现跳变。用 AudioWorklet 在无头 Chrome（48 kHz）直采原始 stereo Float32
             PCM，连续跑 3 分多钟，自动检测 A–G 七类跳变。修复手段是统一采样级锁定 transport、变速平滑斜坡、切片交叉淡化与乐句边界保护。
           </p>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>项目</th>
-                <th>结果</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>A–G 七类跳变合计</td>
-                <td class="num">119 → 0</td>
-              </tr>
-              <tr>
-                <td>修复前采集时长</td>
-                <td class="num">226.82 s</td>
-              </tr>
-              <tr>
-                <td>修复后采集时长</td>
-                <td class="num">232.38 s</td>
-              </tr>
-              <tr>
-                <td>R18 回归</td>
-                <td class="num">26 / 26</td>
-              </tr>
-              <tr>
-                <td>R15 回归</td>
-                <td class="num">67 / 67</td>
-              </tr>
-              <tr>
-                <td>R16 回归</td>
-                <td class="num">46 / 46</td>
-              </tr>
-              <tr>
-                <td>R17 回归</td>
-                <td class="num">28 / 28</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <!-- Showcase 7: Mixer Audio Regression Waveform (119 -> 0) -->
+        <div class="lab-card" id="audio-lab">
+          <div class="lab-head">
+            <div class="lab-title-group">
+              <span class="lab-tag">示意波形 · 按真实回归数据 119 → 0 呈现</span>
+              <h3>A–G 七类音频跳变回归：119 → 0</h3>
+            </div>
+            <div class="lab-controls">
+              <div class="step-pills" role="group" aria-label="波形状态切换">
+                <button type="button" class="pill-btn" data-audio-mode="before" aria-pressed="false">修复前（119）</button>
+                <button type="button" class="pill-btn is-active" data-audio-mode="sweep" aria-pressed="true">修复对比</button>
+                <button type="button" class="pill-btn" data-audio-mode="after" aria-pressed="false">修复后（0）</button>
+              </div>
+              <button type="button" class="ctrl-btn" id="audio-pause-btn" aria-pressed="false">暂停波形</button>
+            </div>
+          </div>
 
-        <h3>个人多 Agent 协作系统</h3>
-        <div class="prose">
-          <p>我定方向和规则，AI 负责搭建与迭代。各岗位用文件公告板和独立信箱交接，交付前由脚本检查合同、回执和规则冲突。</p>
-        </div>
+          <div class="scope-telemetry">
+            <div class="scope-kpi">
+              <span>A–G 七类跳变</span>
+              <strong id="audio-glitch-val">119 → 0</strong>
+            </div>
+            <div class="scope-kpi">
+              <span>采样格式</span>
+              <strong>48 kHz · Float32 PCM</strong>
+            </div>
+            <div class="scope-kpi">
+              <span>修复前采集</span>
+              <strong>226.82 s</strong>
+            </div>
+            <div class="scope-kpi">
+              <span>修复后采集</span>
+              <strong>232.38 s</strong>
+            </div>
+          </div>
 
-        <h3>轻量线上交互 H5</h3>
-        <div class="prose">
-          <p>
-            页面由 AI 制作。
-            <a href="https://ai-partner.grokko.de5.net/" rel="noopener noreferrer">AI 搭子人格</a>
-            ·
-            <a href="https://maomao-guanxi-t3425.deed.page/" rel="noopener noreferrer">猫猫关系测试</a>
-          </p>
-        </div>
-      </section>
+          <div class="scope-canvas-wrap">
+            <canvas
+              id="audio-scope-canvas"
+              class="scope-canvas"
+              role="img"
+              aria-label="混音器音频回归示意波形图：修复前存在 119 处 A 至 G 类跳变，修复后降至 0 跳变"
+            ></canvas>
+            <p class="noscript-fallback">
+              静态摘要：AudioWorklet 48 kHz stereo Float32 PCM 客观回归检测 A–G 七类跳变由 119 降至 0（修复前采集 226.82 s，修复后采集 232.38 s）。
+            </p>
+          </div>
 
-      <section class="section" id="skills">
-        <div class="section-head">
-          <p class="section-index">07</p>
-          <div>
-            <h2>技术栈与教育背景</h2>
+          <div class="regression-suites" aria-label="四组回归测试通过情况">
+            <div class="suite-pill"><span>R15 回归</span><strong>67 / 67</strong></div>
+            <div class="suite-pill"><span>R16 回归</span><strong>46 / 46</strong></div>
+            <div class="suite-pill"><span>R17 回归</span><strong>28 / 28</strong></div>
+            <div class="suite-pill"><span>R18 回归</span><strong>26 / 26</strong></div>
           </div>
         </div>
-        <dl class="skill-grid">
-          <dt>语言</dt>
-          <dd>C#（泛型反射、委托事件、内存布局、对象池、零 GC）</dd>
-          <dt>基础</dt>
-          <dd>空间索引剪枝、常用数据结构与设计模式</dd>
-          <dt>引擎</dt>
-          <dd>Unity；AssetBundle/Prefab 资源管线、物理碰撞体系</dd>
-          <dt>动画</dt>
-          <dd>Playable / Animator / ATL（IK、RootMotion 修正、相机过渡）</dd>
-          <dt>玩法结构</dt>
-          <dd>GAS、FSM、BT</dd>
-          <dt>同步</dt>
-          <dd>多人状态同步、弱网断线快照恢复</dd>
-          <dt>工具链</dt>
-          <dd>Unity Editor 扩展、代码生成、节点图编译器</dd>
-          <dt>多 Agent</dt>
-          <dd>多 Agent 架构</dd>
-          <dt>教育背景</dt>
-          <dd>华南理工大学 · 软件工程本科，985 / 双一流</dd>
-        </dl>
+
+        <div class="indie-rest">
+          <div class="indie-box">
+            <h3>个人多 Agent 协作系统</h3>
+            <p>
+              我定方向和规则，AI 负责搭建与迭代。各岗位用文件公告板和独立信箱交接，交付前由脚本检查合同、回执和规则冲突。
+            </p>
+          </div>
+
+          <div class="indie-box">
+            <h3>轻量线上交互 H5</h3>
+            <p class="h5-links">
+              页面由 AI 制作：
+              <a href="https://ai-partner.grokko.de5.net/" rel="noopener noreferrer">AI 搭子人格</a>
+              ·
+              <a href="https://maomao-guanxi-t3425.deed.page/" rel="noopener noreferrer">猫猫关系测试</a>
+            </p>
+          </div>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>郭韵晨 · 游戏客户端开发 · AI 评测与工具链</p>
+      <p>郭韵晨 · 游戏客户端开发 · AI 评测与工具链 · 华南理工大学软件工程本科 · 上海</p>
       <p>商业项目只写公开摘要，不含内部代码与截图；联系方式见投递简历。</p>
     </footer>
 
-    <script src="main.js"></script>
+    <script src="vendor/gsap.min.js" defer></script>
+    <script src="vendor/ScrollTrigger.min.js" defer></script>
+    <script src="main.js" defer></script>
   </body>
 </html>

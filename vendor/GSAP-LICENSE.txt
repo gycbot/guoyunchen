@@ -1,0 +1,19 @@
+GSAP 3.12.5 & ScrollTrigger 3.12.5 — License Notice
+
+Included vendor files:
+- vendor/gsap.min.js (GSAP 3.12.5)
+- vendor/ScrollTrigger.min.js (ScrollTrigger 3.12.5)
+
+Copyright 2024, GreenSock. All rights reserved.
+Author: Jack Doyle, jack@greensock.com
+Homepage: https://gsap.com
+
+License:
+Subject to the GSAP Standard "No Charge" License:
+https://gsap.com/standard-license
+
+Under the GSAP Standard "No Charge" License, GSAP and ScrollTrigger are free
+to use on personal websites, portfolios, and non-commercial or free-to-access
+websites without requiring a paid Club GSAP membership. Redistribution of the
+unmodified minified files with copyright and license headers intact is
+permitted as part of this static website.
