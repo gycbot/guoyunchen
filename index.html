@@ -59,8 +59,8 @@
             <span>多 Agent 流水线自动交付的任务</span>
           </div>
           <div class="metric">
-            <b>8.63→1.12 ms</b>
-            <span>万象馆单帧耗时，下降 87%</span>
+            <b>0.43 ms</b>
+            <span>万象馆单帧耗时（Editor 实测）</span>
           </div>
         </div>
       </section>
@@ -174,7 +174,7 @@
         <details class="detail">
           <summary>内部 Skill 给非程序同学用什么</summary>
           <div class="detail-body">
-            <p>封装 50+ 内部零代码 Skill，带意图自路由与防呆自检。内部下载 1900+。</p>
+            <p>封装 50+ 内部零代码 Skill，带意图自路由与防呆自检。内部分享下载量 7318。</p>
           </div>
         </details>
       </section>
@@ -294,10 +294,10 @@
 
         <figure class="figure">
           <div class="diagram diagram-desktop">
-            <svg viewBox="0 0 1040 400" role="img" aria-labelledby="wx-title wx-desc">
+            <svg viewBox="0 0 1040 320" role="img" aria-labelledby="wx-title wx-desc">
               <title id="wx-title">万象馆离线烘焙与运行时采样</title>
-              <desc id="wx-desc">编辑器离线求解路径与避障，运行时只采样样条。单帧耗时从 8.63 毫秒降到 1.12 毫秒。</desc>
-              <rect width="1040" height="400" fill="#fbfaf7" />
+              <desc id="wx-desc">编辑器离线求解路径与避障，运行时只采样样条。Editor 实测单帧耗时 0.43 毫秒。</desc>
+              <rect width="1040" height="320" fill="#fbfaf7" />
               <rect x="24" y="28" width="480" height="188" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
               <text x="40" y="56" fill="#1e4d6b" font-size="13" font-family="sans-serif">编辑器 · 离线</text>
               <text x="40" y="84" fill="#1c1c1c" font-size="18" font-family="sans-serif">预烘焙</text>
@@ -320,23 +320,15 @@
 
               <path d="M504 122 H536" stroke="#1c1c1c" stroke-width="1.2" />
 
-              <text x="24" y="256" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时</text>
-              <text x="24" y="292" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙前</text>
-              <rect x="100" y="278" width="720" height="16" fill="#eae7df" stroke="#d4d0c6" />
-              <rect x="100" y="278" width="720" height="16" fill="#8a8680" />
-              <text x="836" y="292" fill="#1c1c1c" font-size="14" font-family="sans-serif">8.63 ms</text>
-              <text x="24" y="332" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙后</text>
-              <rect x="100" y="318" width="720" height="16" fill="#eae7df" stroke="#d4d0c6" />
-              <rect x="100" y="318" width="93" height="16" fill="#1e4d6b" />
-              <text x="836" y="332" fill="#1c1c1c" font-size="14" font-family="sans-serif">1.12 ms</text>
-              <text x="24" y="372" fill="#1e4d6b" font-size="14" font-family="sans-serif">单帧耗时下降 87%</text>
+              <text x="24" y="260" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时（Editor 实测）</text>
+              <text x="24" y="298" fill="#1e4d6b" font-size="28" font-family="sans-serif">0.43 ms</text>
             </svg>
           </div>
           <div class="diagram diagram-mobile">
-            <svg viewBox="0 0 360 430" role="img" aria-labelledby="wx-title-m wx-desc-m">
+            <svg viewBox="0 0 360 340" role="img" aria-labelledby="wx-title-m wx-desc-m">
               <title id="wx-title-m">万象馆离线烘焙与运行时采样</title>
-              <desc id="wx-desc-m">手机版：编辑器烘焙、运行时采样和单帧耗时对比。</desc>
-              <rect width="360" height="430" fill="#fbfaf7" />
+              <desc id="wx-desc-m">手机版：编辑器烘焙、运行时采样和 Editor 实测单帧耗时。</desc>
+              <rect width="360" height="340" fill="#fbfaf7" />
               <rect x="16" y="16" width="328" height="120" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
               <text x="28" y="42" fill="#1e4d6b" font-size="14" font-family="sans-serif">编辑器 · 离线预烘焙</text>
               <text x="28" y="70" fill="#1c1c1c" font-size="15" font-family="sans-serif">三维路径求解</text>
@@ -348,12 +340,8 @@
               <text x="28" y="206" fill="#1c1c1c" font-size="15" font-family="sans-serif">样条采样</text>
               <text x="28" y="230" fill="#1c1c1c" font-size="15" font-family="sans-serif">骨骼转向融合</text>
 
-              <text x="16" y="286" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时</text>
-              <text x="16" y="318" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙前 8.63 ms</text>
-              <rect x="16" y="328" width="328" height="14" fill="#8a8680" />
-              <text x="16" y="368" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙后 1.12 ms</text>
-              <rect x="16" y="378" width="42" height="14" fill="#1e4d6b" />
-              <text x="16" y="416" fill="#1e4d6b" font-size="14" font-family="sans-serif">下降 87%</text>
+              <text x="16" y="286" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时（Editor 实测）</text>
+              <text x="16" y="322" fill="#1e4d6b" font-size="26" font-family="sans-serif">0.43 ms</text>
             </svg>
           </div>
           <figcaption>图 3　路径求解与避障留在编辑器，运行时只采样。</figcaption>
