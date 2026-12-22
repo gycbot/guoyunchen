@@ -81,6 +81,8 @@
   // Global print/reduced-motion hooks registry so every Canvas, timeline & reveal settles cleanly
   var printSettlers = [];
   var managedTimelines = [];
+  // While printing, canvas rAF loops stay stopped so the settled print frame is not overwritten
+  var isPrinting = false;
 
   function registerTimeline(tl) {
     if (tl) managedTimelines.push(tl);
@@ -88,6 +90,7 @@
   }
 
   function settleAllForPrint() {
+    isPrinting = true;
     document.querySelectorAll("details").forEach(function (d) {
       d.open = true;
     });
@@ -789,7 +792,7 @@
 
     var lastTs = 0;
     function tick(ts) {
-      if (!inView || userPaused || document.hidden || isReducedMotion()) {
+      if (isPrinting || !inView || userPaused || document.hidden || isReducedMotion()) {
         rafId = null;
         return;
       }
@@ -802,7 +805,7 @@
     }
 
     function startLoop() {
-      if (rafId || userPaused || !inView || document.hidden || isReducedMotion()) return;
+      if (isPrinting || rafId || userPaused || !inView || document.hidden || isReducedMotion()) return;
       lastTs = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -1081,7 +1084,7 @@
         return;
       }
 
-      var counter = { v: 132 };
+      var counter = { v: 0 };
       var wrapHeight = (card.querySelector(".diff-wrap") || { offsetHeight: 190 }).offsetHeight;
 
       activeTl = window.gsap.timeline();
@@ -1819,7 +1822,7 @@
       );
 
       if (countEl) {
-        var cObj = { v: 214 };
+        var cObj = { v: 0 };
         tl.to(
           cObj,
           {
@@ -2918,7 +2921,7 @@
 
     var lastTs = 0;
     function tick(ts) {
-      if (!inView || userPaused || document.hidden || isReducedMotion()) {
+      if (isPrinting || !inView || userPaused || document.hidden || isReducedMotion()) {
         rafId = null;
         return;
       }
@@ -2930,7 +2933,7 @@
     }
 
     function startLoop() {
-      if (rafId || userPaused || !inView || document.hidden || isReducedMotion()) return;
+      if (isPrinting || rafId || userPaused || !inView || document.hidden || isReducedMotion()) return;
       lastTs = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -3134,10 +3137,18 @@
     }
 
     window.addEventListener("beforeprint", settleAllForPrint);
+    window.addEventListener("afterprint", function () {
+      isPrinting = false;
+      // Nudge visibility observers so in-view canvases resume their loops
+      window.dispatchEvent(new Event("scroll"));
+      if (document.hidden) return;
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
     if (window.matchMedia) {
       var printMq = window.matchMedia("print");
       var onPrintChange = function (e) {
         if (e.matches) settleAllForPrint();
+        else if (isPrinting) window.dispatchEvent(new Event("afterprint"));
       };
       if (printMq.addEventListener) printMq.addEventListener("change", onPrintChange);
       else if (printMq.addListener) printMq.addListener(onPrintChange);
