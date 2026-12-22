@@ -19,7 +19,7 @@
       <div class="header-inner">
         <div class="brand-row">
           <a class="brand" href="#overview">郭韵晨</a>
-          <p class="header-note">UNITY CLIENT · AI EVAL &amp; TOOLCHAIN</p>
+          <p class="header-note">游戏客户端与 AI 工程摘要 · 上海</p>
         </div>
         <nav class="toc" aria-label="页面目录">
           <a href="#overview">概览</a>
@@ -42,19 +42,176 @@
       <section class="hero" id="overview">
         <div class="hero-stage">
           <div class="hero-canvas-wrap">
+            <!-- Live 923-node interactive Canvas (shown only when JS is enabled) -->
             <canvas
               id="hero-graph-canvas"
-              class="hero-canvas"
+              class="hero-canvas js-only"
               role="img"
               aria-label="923 个 Ability 节点的动态拓扑连线示意，支持鼠标与触摸交互"
             ></canvas>
-            <div class="hero-hud" aria-label="首屏节点图控制">
+
+            <!-- Crisp Static SVG Node Graph Fallback (visible when JS is disabled) -->
+            <svg
+              class="hero-static-svg"
+              viewBox="0 0 680 480"
+              role="img"
+              aria-labelledby="hero-static-title hero-static-desc"
+            >
+              <title id="hero-static-title">Ability 节点图谱静态示意（923 节点定义）</title>
+              <desc id="hero-static-desc">
+                静态工程拓扑图，示意覆盖 923 个节点定义的 Ability 节点图编译网络。
+              </desc>
+              <g fill="none" stroke="#1e4d6b">
+                <!-- Concentric IR drafting arcs -->
+                <circle cx="430" cy="230" r="88" stroke-opacity="0.14" stroke-dasharray="4 5" />
+                <circle cx="430" cy="230" r="165" stroke-opacity="0.12" stroke-dasharray="6 6" />
+                <circle cx="430" cy="230" r="230" stroke-opacity="0.08" />
+
+                <!-- Backbone conduits between core Ability hubs -->
+                <g stroke-width="1.8" stroke-opacity="0.46">
+                  <line x1="430" y1="230" x2="295" y2="122" />
+                  <line x1="430" y1="230" x2="465" y2="96" />
+                  <line x1="430" y1="230" x2="588" y2="156" />
+                  <line x1="430" y1="230" x2="562" y2="332" />
+                  <line x1="430" y1="230" x2="404" y2="378" />
+                  <line x1="430" y1="230" x2="262" y2="314" />
+                  <line x1="295" y1="122" x2="465" y2="96" />
+                  <line x1="465" y1="96" x2="588" y2="156" />
+                  <line x1="588" y1="156" x2="562" y2="332" />
+                  <line x1="562" y1="332" x2="404" y2="378" />
+                  <line x1="404" y1="378" x2="262" y2="314" />
+                  <line x1="262" y1="314" x2="295" y2="122" />
+                </g>
+
+                <!-- Cluster branch edges -->
+                <g stroke-width="1.05" stroke-opacity="0.28">
+                  <line x1="295" y1="122" x2="225" y2="82" />
+                  <line x1="295" y1="122" x2="246" y2="164" />
+                  <line x1="295" y1="122" x2="348" y2="74" />
+                  <line x1="295" y1="122" x2="352" y2="162" />
+                  <line x1="465" y1="96" x2="412" y2="54" />
+                  <line x1="465" y1="96" x2="526" y2="62" />
+                  <line x1="465" y1="96" x2="518" y2="146" />
+                  <line x1="588" y1="156" x2="634" y2="108" />
+                  <line x1="588" y1="156" x2="642" y2="212" />
+                  <line x1="588" y1="156" x2="532" y2="216" />
+                  <line x1="562" y1="332" x2="632" y2="286" />
+                  <line x1="562" y1="332" x2="622" y2="386" />
+                  <line x1="562" y1="332" x2="504" y2="288" />
+                  <line x1="404" y1="378" x2="466" y2="416" />
+                  <line x1="404" y1="378" x2="338" y2="412" />
+                  <line x1="404" y1="378" x2="368" y2="314" />
+                  <line x1="262" y1="314" x2="206" y2="278" />
+                  <line x1="262" y1="314" x2="216" y2="372" />
+                  <line x1="262" y1="314" x2="318" y2="258" />
+                  <line x1="246" y1="164" x2="318" y2="258" />
+                  <line x1="352" y1="162" x2="518" y2="146" />
+                  <line x1="532" y1="216" x2="504" y2="288" />
+                  <line x1="368" y1="314" x2="504" y2="288" />
+                  <line x1="348" y1="74" x2="412" y2="54" />
+                  <line x1="526" y1="62" x2="634" y2="108" />
+                  <line x1="642" y1="212" x2="632" y2="286" />
+                </g>
+
+                <!-- Fine capillary sub-links -->
+                <g stroke-width="0.8" stroke-opacity="0.18">
+                  <line x1="225" y1="82" x2="184" y2="112" />
+                  <line x1="225" y1="82" x2="262" y2="48" />
+                  <line x1="348" y1="74" x2="388" y2="118" />
+                  <line x1="526" y1="62" x2="574" y2="92" />
+                  <line x1="634" y1="108" x2="652" y2="156" />
+                  <line x1="632" y1="286" x2="652" y2="338" />
+                  <line x1="622" y1="386" x2="548" y2="404" />
+                  <line x1="466" y1="416" x2="514" y2="374" />
+                  <line x1="338" y1="412" x2="282" y2="384" />
+                  <line x1="216" y1="372" x2="174" y2="336" />
+                  <line x1="206" y1="278" x2="178" y2="224" />
+                  <line x1="246" y1="164" x2="196" y2="178" />
+                </g>
+              </g>
+
+              <!-- Leaf nodes -->
+              <g fill="#1e4d6b" fill-opacity="0.62">
+                <circle cx="184" cy="112" r="2.2" />
+                <circle cx="262" cy="48" r="2.2" />
+                <circle cx="388" cy="118" r="2.6" />
+                <circle cx="574" cy="92" r="2.4" />
+                <circle cx="652" cy="156" r="2.2" />
+                <circle cx="652" cy="338" r="2.2" />
+                <circle cx="548" cy="404" r="2.4" />
+                <circle cx="514" cy="374" r="2.5" />
+                <circle cx="282" cy="384" r="2.4" />
+                <circle cx="174" cy="336" r="2.1" />
+                <circle cx="178" cy="224" r="2.1" />
+                <circle cx="196" cy="178" r="2.2" />
+                <circle cx="225" cy="82" r="3" />
+                <circle cx="246" cy="164" r="3.2" />
+                <circle cx="348" cy="74" r="3" />
+                <circle cx="352" cy="162" r="3.2" />
+                <circle cx="412" cy="54" r="3" />
+                <circle cx="526" cy="62" r="3.2" />
+                <circle cx="518" cy="146" r="3.4" />
+                <circle cx="634" cy="108" r="3" />
+                <circle cx="642" cy="212" r="3.2" />
+                <circle cx="532" cy="216" r="3.4" />
+                <circle cx="632" cy="286" r="3.2" />
+                <circle cx="622" cy="386" r="3" />
+                <circle cx="504" cy="288" r="3.4" />
+                <circle cx="466" cy="416" r="3" />
+                <circle cx="338" cy="412" r="3" />
+                <circle cx="368" cy="314" r="3.4" />
+                <circle cx="206" cy="278" r="2.8" />
+                <circle cx="216" cy="372" r="2.8" />
+                <circle cx="318" cy="258" r="3.2" />
+              </g>
+
+              <!-- Gate-verified pine-green nodes -->
+              <g fill="#1b6246">
+                <circle cx="352" cy="162" r="3.8" />
+                <circle cx="518" cy="146" r="3.8" />
+                <circle cx="532" cy="216" r="3.8" />
+                <circle cx="504" cy="288" r="3.8" />
+                <circle cx="368" cy="314" r="3.8" />
+                <circle cx="318" cy="258" r="3.8" />
+              </g>
+
+              <!-- Core Ability IR hubs with architectural rings -->
+              <g>
+                <circle cx="430" cy="230" r="14" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.8" />
+                <circle cx="430" cy="230" r="6" fill="#13354a" />
+                <circle cx="295" cy="122" r="8.5" fill="#fbfaf7" stroke="#1e4d6b" stroke-width="1.6" />
+                <circle cx="295" cy="122" r="4" fill="#1e4d6b" />
+                <circle cx="465" cy="96" r="8.5" fill="#fbfaf7" stroke="#1e4d6b" stroke-width="1.6" />
+                <circle cx="465" cy="96" r="4" fill="#1e4d6b" />
+                <circle cx="588" cy="156" r="8.5" fill="#fbfaf7" stroke="#1e4d6b" stroke-width="1.6" />
+                <circle cx="588" cy="156" r="4" fill="#1e4d6b" />
+                <circle cx="562" cy="332" r="8.5" fill="#fbfaf7" stroke="#1e4d6b" stroke-width="1.6" />
+                <circle cx="562" cy="332" r="4" fill="#1e4d6b" />
+                <circle cx="404" cy="378" r="8.5" fill="#fbfaf7" stroke="#1e4d6b" stroke-width="1.6" />
+                <circle cx="404" cy="378" r="4" fill="#1e4d6b" />
+                <circle cx="262" cy="314" r="8.5" fill="#fbfaf7" stroke="#1e4d6b" stroke-width="1.6" />
+                <circle cx="262" cy="314" r="4" fill="#1e4d6b" />
+              </g>
+
+              <!-- Static annotation badge -->
+              <g transform="translate(390, 430)">
+                <rect x="0" y="0" width="272" height="32" fill="#fbfaf7" stroke="#9e998d" stroke-width="1.1" />
+                <circle cx="16" cy="16" r="4" fill="#1b6246" />
+                <text x="28" y="20.5" fill="#17181a" font-size="12.5" font-weight="600">
+                  Ability 节点图谱 · 923 节点定义（示意）
+                </text>
+              </g>
+            </svg>
+
+            <!-- Interactive HUD (hidden when JS is disabled; shown by .js-ready) -->
+            <div class="hero-hud js-only" aria-label="首屏节点图控制">
               <div class="hero-hud-readout" id="hero-hud-status" role="status" aria-live="polite">
                 <span class="hud-dot" aria-hidden="true"></span>
-                <span>ABILITY 图谱 · <strong>923</strong> 节点定义（示意）</span>
+                <span>Ability 节点图谱 · <strong>923</strong> 节点定义（示意）</span>
               </div>
               <div class="hero-hud-actions">
                 <button type="button" class="ctrl-btn" id="hero-pulse-btn">编译脉冲</button>
+                <button type="button" class="ctrl-btn" id="hero-regrow-btn">重新生长</button>
                 <button type="button" class="ctrl-btn" id="hero-pause-btn" aria-pressed="false">
                   暂停动效
                 </button>
@@ -63,12 +220,12 @@
           </div>
 
           <div class="hero-editorial">
-            <p class="kicker">GAME CLIENT · AI EVAL &amp; HARNESS</p>
+            <div class="editorial-rule" aria-hidden="true"></div>
             <h1>郭韵晨</h1>
             <p class="role">游戏客户端开发 · AI 评测与工具链</p>
             <p class="meta-line">华南理工大学 · 软件工程本科（985 / 双一流）· <span class="nowrap">上海</span></p>
             <p class="lede">
-              从事商业级 Unity 客户端开发，做过通用交互框架、多人联机同步、GAS 生物架构、万象馆多鱼群路径离线烘焙与三层资源管线；同时面向游戏研发搭建
+              商业级 Unity 客户端开发方向：做过通用交互框架、多人联机同步、GAS 生物架构、万象馆多鱼群路径离线烘焙与三层资源管线；同时面向游戏研发搭建
               AI 工程闭环——代码删改重建评测（Eval）、Ability 节点图编译与静态闸门、实机回归、策划零代码 Skill 与多 Agent 协同平台。
             </p>
           </div>
@@ -76,34 +233,34 @@
 
         <div class="metrics" aria-label="核心量化指标">
           <a class="metric-card" href="#eval-matrix">
-            <span class="metric-code">01 / GRAPH</span>
+            <span class="metric-code">01 · 节点编译</span>
             <b class="metric-value">923</b>
             <span class="metric-label">Ability 编译覆盖的节点定义</span>
           </a>
           <a class="metric-card" href="#eval-matrix">
-            <span class="metric-code">02 / GATE</span>
+            <span class="metric-code">02 · 静态检查</span>
             <b class="metric-value">653</b>
             <span class="metric-label">生产图静态检查通过 · 0 误报</span>
           </a>
           <a class="metric-card" href="#eval-diff">
-            <span class="metric-code">03 / EVAL</span>
+            <span class="metric-code">03 · 代码评测</span>
             <b class="metric-value">158</b>
             <span class="metric-label">Eval 与巡检累计修复底层缺陷</span>
           </a>
           <a class="metric-card" href="#grokko">
-            <span class="metric-code">04 / AGENT</span>
+            <span class="metric-code">04 · 多 Agent</span>
             <b class="metric-value">230+</b>
             <span class="metric-label">多 Agent 流水线自动交付任务</span>
           </a>
           <a class="metric-card" href="#tools">
-            <span class="metric-code">05 / TOOLS</span>
+            <span class="metric-code">05 · AI 工具</span>
             <b class="metric-value">7,318</b>
             <span class="metric-label">15 个 AI 工具原平台总下载</span>
           </a>
           <a class="metric-card is-highlight" href="#wanxiang">
-            <span class="metric-code">06 / FRAME</span>
+            <span class="metric-code">06 · 帧耗时优化</span>
             <b class="metric-value">8.63<span class="arrow-glyph" aria-hidden="true">→</span>0.43 ms</b>
-            <span class="metric-label">万象馆单帧耗时 · 下降 95%（Editor 实测）</span>
+            <span class="metric-label">万象馆单帧耗时 · 下降 95%<span class="nowrap">（Editor 实测）</span></span>
           </a>
         </div>
       </section>
@@ -113,7 +270,6 @@
         <div class="section-head">
           <p class="section-index">01</p>
           <div>
-            <p class="section-kicker">EVAL · NODE COMPILER · DEVICE REGRESSION</p>
             <h2>代码评测、节点图静态检查与实机回归</h2>
           </div>
         </div>
@@ -131,47 +287,45 @@
             </p>
           </div>
           <div class="mini-charts-col" aria-label="知识库与内部 Skill 小型图表">
-            <!-- Mini Chart: 125+ 知识库 -->
+            <!-- Mini Chart: 125+ 知识库 (exact 25x5 = 125 uniform cells + '+' overflow cap, zero fake trend) -->
             <div class="mini-panel" id="mini-kb">
               <div class="mini-panel-head">
-                <span class="mini-kicker">Eval + 巡检沉淀</span>
+                <span class="mini-kicker">Eval + 巡检知识库</span>
                 <strong class="mini-stat"><span data-count-to="125" data-count-suffix="+">125+</span></strong>
               </div>
-              <p class="mini-caption">知识库条目持续沉淀，反哺代码重建与巡检规则。</p>
-              <div class="kb-stack" aria-hidden="true">
-                <span style="--h: 0.42"></span>
-                <span style="--h: 0.50"></span>
-                <span style="--h: 0.56"></span>
-                <span style="--h: 0.62"></span>
-                <span style="--h: 0.68"></span>
-                <span style="--h: 0.72"></span>
-                <span style="--h: 0.78"></span>
-                <span style="--h: 0.82"></span>
-                <span style="--h: 0.88"></span>
-                <span style="--h: 0.92"></span>
-                <span style="--h: 0.96"></span>
-                <span style="--h: 1.00"></span>
+              <p class="mini-caption">每格代表 1 条知识库条目（共 125+ 格），用于反哺代码重建评测与巡检规则。</p>
+              <div class="kb-matrix-wrap" aria-hidden="true">
+                <div class="kb-matrix">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <span class="matrix-plus-cap" title="125 条以上">+</span>
               </div>
               <div class="mini-foot">
-                <span>125+ 知识库</span>
+                <span>125+ 知识库条目</span>
                 <span>修复 158 项缺陷</span>
               </div>
             </div>
 
-            <!-- Mini Chart: 50+ 内部零代码 Skill -->
+            <!-- Mini Chart: 50+ 内部零代码 Skill (exact 10x5 = 50 uniform cells + '+' cap, zero fake category split) -->
             <div class="mini-panel" id="mini-skills">
               <div class="mini-panel-head">
-                <span class="mini-kicker">面向策划 · 意图自路由与防呆自检</span>
+                <span class="mini-kicker">面向策划 · 零代码 Skill</span>
                 <strong class="mini-stat"><span data-count-to="50" data-count-suffix="+">50+</span></strong>
               </div>
-              <p class="mini-caption">内部零代码 Skill，助力非程序同学自然语言自助交付配置与能力图。</p>
-              <div class="skill-tiles" aria-hidden="true">
-                <!-- 50 visual cells rendered purely via CSS grid + JS stagger -->
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <p class="mini-caption">每格代表 1 个内部零代码 Skill（共 50+ 格），带意图自路由与防呆自检。</p>
+              <div class="skill-tiles-wrap" aria-hidden="true">
+                <div class="skill-tiles">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <span class="matrix-plus-cap" title="50 个以上">+</span>
               </div>
               <div class="mini-foot">
                 <span>50+ 内部 Skill</span>
@@ -188,7 +342,7 @@
               <span class="lab-tag">示意 · 抽象伪代码</span>
               <h3>删代码重建比对（Eval）与缺陷捕获</h3>
             </div>
-            <div class="lab-controls">
+            <div class="lab-controls js-only">
               <div class="step-pills" role="group" aria-label="重建比对步骤">
                 <button type="button" class="pill-btn" data-eval-step="0" aria-pressed="false">1 基线</button>
                 <button type="button" class="pill-btn" data-eval-step="1" aria-pressed="false">2 删空</button>
@@ -199,11 +353,16 @@
             </div>
           </div>
 
+          <div class="phase-banner" id="eval-phase-banner" aria-live="polite">
+            <span class="phase-step-badge" id="eval-phase-badge">阶段 4 / 4 · 逐行比对完成</span>
+            <span class="phase-step-desc" id="eval-status-text">逐行比对定位空值重置边界差异，沉淀至 125+ 知识库并纳入仓库自动巡检。</span>
+          </div>
+
           <div class="eval-stage is-step-3" data-stage="3">
             <div class="code-pane">
               <div class="code-pane-head">
                 <span>原逻辑基线（抽象示意）</span>
-                <span class="code-badge">MASK TARGET</span>
+                <span class="code-badge">待删空片段</span>
               </div>
               <ol class="code-lines" aria-label="原逻辑抽象示意代码">
                 <li class="code-line"><span class="ln">01</span><code>fn run_step(ctx, ev):</code></li>
@@ -211,17 +370,17 @@
                 <li class="code-line is-target" data-mask-line="1">
                   <span class="ln">03</span>
                   <code>  val = eval_rule(ctx, ev)</code>
-                  <span class="mask-overlay" aria-hidden="true">[ 已删除 · 待重建 ]</span>
+                  <span class="mask-overlay" aria-hidden="true">[ 已删空 · 待模型独立重建 ]</span>
                 </li>
                 <li class="code-line is-target is-diff-focus" data-mask-line="2">
                   <span class="ln">04</span>
                   <code>  if val.empty: guard_reset(ctx)</code>
-                  <span class="mask-overlay" aria-hidden="true">[ 已删除 · 待重建 ]</span>
+                  <span class="mask-overlay" aria-hidden="true">[ 已删空 · 待模型独立重建 ]</span>
                 </li>
                 <li class="code-line is-target" data-mask-line="3">
                   <span class="ln">05</span>
                   <code>  commit_state(ctx, val)</code>
-                  <span class="mask-overlay" aria-hidden="true">[ 已删除 · 待重建 ]</span>
+                  <span class="mask-overlay" aria-hidden="true">[ 已删空 · 待模型独立重建 ]</span>
                 </li>
                 <li class="code-line"><span class="ln">06</span><code>  return ok(ctx.ver)</code></li>
               </ol>
@@ -230,7 +389,7 @@
             <div class="code-pane">
               <div class="code-pane-head">
                 <span>重建结果与逐行比对（抽象示意）</span>
-                <span class="code-badge is-accent">DIFF CHECK</span>
+                <span class="code-badge is-accent">逐行比对</span>
               </div>
               <div class="diff-wrap">
                 <div class="diff-scan-beam" aria-hidden="true"></div>
@@ -247,10 +406,8 @@
           </div>
 
           <div class="lab-foot">
-            <p class="lab-status" id="eval-status-text" role="status" aria-live="polite">
-              第 4 步：逐行比对定位边界差异，沉淀至知识库并纳入仓库自动巡检。
-            </p>
-            <div class="lab-kpi-inline">
+            <p class="lab-status">左栏隐藏目标实现，右栏独立重建后逐行比对（抽象伪代码示意）。</p>
+            <div class="lab-kpi-inline" id="eval-kpi-box">
               <span>Eval + 仓库自动巡检累计修复</span>
               <strong id="eval-defect-count">158</strong>
               <span>项底层代码缺陷</span>
@@ -265,7 +422,7 @@
               <span class="lab-tag">真实规模 · 9 项闸门 × 653 生产图</span>
               <h3>节点图 9 项静态语法闸门与 653 张生产图扫描</h3>
             </div>
-            <div class="lab-controls">
+            <div class="lab-controls js-only">
               <button type="button" class="ctrl-btn" id="matrix-replay-btn">重新扫描</button>
             </div>
           </div>
@@ -298,28 +455,28 @@
               <span>扫描进度</span>
               <strong id="matrix-checked-val">653 / 653</strong>
             </div>
-            <div class="matrix-kpi is-pass">
+            <div class="matrix-kpi is-pass" id="matrix-pass-kpi">
               <span>全部通过</span>
               <strong id="matrix-passed-val">653</strong>
             </div>
-            <div class="matrix-kpi is-zero">
+            <div class="matrix-kpi is-zero" id="matrix-zero-kpi">
               <span>误报数</span>
               <strong id="matrix-fp-val">0</strong>
             </div>
             <div class="matrix-inspect" id="matrix-inspect-readout" role="status" aria-live="polite">
-              653 张生产图全部通过静态语法检查，0 误报（移动鼠标或点按点阵查看编号）
+              653 张生产图全部通过静态语法检查，0 误报<span class="js-only">（移动鼠标或点按点阵查看编号）</span>
             </div>
           </div>
 
           <div class="matrix-canvas-wrap">
             <canvas
               id="matrix-653-canvas"
-              class="matrix-canvas"
+              class="matrix-canvas js-only"
               role="img"
               aria-label="653 张生产图点阵静态扫描图：653 个单元全部通过，0 误报"
             ></canvas>
             <p class="noscript-fallback">
-              静态摘要：覆盖 923 个节点定义的 Ability 编译器与 9 项静态语法闸门已对 653 张生产图完成全量扫描，653 / 653 通过，0 误报。
+              静态摘要：覆盖 923 个节点定义的 Ability 编译器与 9 项静态语法闸门已对 653 张生产图完成全量扫描，653 / 653 全部通过，0 误报。
             </p>
           </div>
 
@@ -342,7 +499,6 @@
         <div class="section-head">
           <p class="section-index">02</p>
           <div>
-            <p class="section-kicker">MULTI-AGENT ORCHESTRATION · SELF-HEALING</p>
             <h2>自研多 Agent 协同平台 Grokko</h2>
           </div>
         </div>
@@ -361,7 +517,7 @@
               <span class="lab-tag">示意 · 任务调度与三级自愈</span>
               <h3>Agent Board 话题黑板与 Board Keeper 级联自愈</h3>
             </div>
-            <div class="lab-controls">
+            <div class="lab-controls js-only">
               <div class="step-pills" role="group" aria-label="选择中断自愈演示路径">
                 <button type="button" class="pill-btn is-active" data-grokko-mode="auto" aria-pressed="true">三级串联</button>
                 <button type="button" class="pill-btn" data-grokko-mode="l1" aria-pressed="false">L1 原会话续推</button>
@@ -371,10 +527,17 @@
             </div>
           </div>
 
+          <div class="phase-banner" id="grokko-phase-banner" aria-live="polite">
+            <span class="phase-step-badge" id="grokko-phase-badge">三级自愈闭环 · 230+ 任务</span>
+            <span class="phase-step-desc" id="grokko-status-text">话题状态持久化在 Agent Board，中断后按 L1 原会话续推 → L2 结构化交接换会话 → L3 模型动态升级恢复并完成交付。</span>
+          </div>
+
           <div class="grokko-svg-wrap">
+            <!-- Desktop / Print Horizontal Topology SVG -->
             <svg
               id="grokko-svg"
-              viewBox="0 0 1000 426"
+              class="grokko-svg-desktop"
+              viewBox="0 0 1000 434"
               role="img"
               aria-labelledby="grokko-svg-title grokko-svg-desc"
             >
@@ -387,7 +550,7 @@
                   <path d="M 1 1 L 9 5 L 1 9 z" fill="#1e4d6b" />
                 </marker>
                 <marker id="gk-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#7c7870" />
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#52504a" />
                 </marker>
                 <marker id="gk-arrow-alert" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 1 1 L 9 5 L 1 9 z" fill="#9e321f" />
@@ -397,100 +560,220 @@
                 </marker>
               </defs>
 
-              <rect width="1000" height="426" fill="#fbfaf7" />
+              <rect width="1000" height="434" fill="#fbfaf7" />
 
-              <!-- Lane labels (positioned cleanly with zero path crossings) -->
-              <text x="28" y="26" fill="#1e4d6b" font-size="12" font-weight="600" letter-spacing="1">01 会话与话题黑板</text>
-              <text x="28" y="148" fill="#9e321f" font-size="12" font-weight="600" letter-spacing="1">02 BOARD KEEPER 确定性中断自愈（三级级联）</text>
-              <text x="28" y="276" fill="#1e4d6b" font-size="12" font-weight="600" letter-spacing="1">03 交付流水线 · 自动交付 230+ 任务</text>
+              <!-- Lane labels -->
+              <text x="28" y="26" fill="#1e4d6b" font-size="12.5" font-weight="700">01 会话与话题黑板</text>
+              <text x="28" y="150" fill="#9e321f" font-size="12.5" font-weight="700">02 Board Keeper 确定性中断自愈（三级级联）</text>
+              <text x="28" y="280" fill="#1e4d6b" font-size="12.5" font-weight="700">03 交付流水线 · 自动交付 230+ 任务</text>
 
-              <!-- Base conduit lines (clean PCB routing, zero text overlap) -->
-              <path id="gk-path-entry" d="M 200 70 H 244" stroke="#7c7870" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow-muted)" />
-              <path id="gk-path-board" d="M 428 70 H 474" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-start="url(#gk-arrow)" marker-end="url(#gk-arrow)" />
-              <!-- Interrupt drop from stateless session into L1 right edge (clear of label 02) -->
-              <path id="gk-path-to-l1" d="M 336 100 V 162" stroke="#9e321f" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#gk-arrow-alert)" />
-              <path id="gk-path-l1-l2" d="M 346 198 H 370" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
-              <path id="gk-path-l2-l3" d="M 644 198 H 674" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
-              <!-- Board state handoff line into L2 -->
-              <path id="gk-path-board-l2" d="M 720 100 V 132 H 508 V 162" stroke="#1e4d6b" stroke-width="1.4" stroke-dasharray="3 3" fill="none" marker-end="url(#gk-arrow)" />
-              <!-- Recovery return routed cleanly via left rail into Delivery Pipeline -->
-              <path id="gk-path-recover" d="M 825 234 V 252 H 12 V 316 H 26" stroke="#1b6246" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow-pass)" />
-              <path d="M 248 316 H 280" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
-              <path d="M 500 316 H 532" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
-              <path d="M 752 316 H 784" stroke="#1e4d6b" stroke-width="1.6" fill="none" marker-end="url(#gk-arrow)" />
+              <!-- Conduit lines -->
+              <path class="gk-path" data-gk-path="entry" d="M 200 72 H 244" stroke="#52504a" stroke-width="1.8" fill="none" marker-end="url(#gk-arrow-muted)" />
+              <path class="gk-path" data-gk-path="board" d="M 428 72 H 474" stroke="#1e4d6b" stroke-width="2" fill="none" marker-start="url(#gk-arrow)" marker-end="url(#gk-arrow)" />
+              <path class="gk-path" data-gk-path="fault" d="M 336 102 V 164" stroke="#9e321f" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#gk-arrow-alert)" />
+              <path class="gk-path" data-gk-path="l1-l2" d="M 346 200 H 370" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-end="url(#gk-arrow)" />
+              <path class="gk-path" data-gk-path="l2-l3" d="M 644 200 H 674" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-end="url(#gk-arrow)" />
+              <path class="gk-path" data-gk-path="handoff" d="M 720 102 V 134 H 508 V 164" stroke="#1e4d6b" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#gk-arrow)" />
+              <path class="gk-path" data-gk-path="recover" d="M 825 236 V 256 H 12 V 320 H 26" stroke="#1b6246" stroke-width="1.8" fill="none" marker-end="url(#gk-arrow-pass)" />
+              <path class="gk-path" data-gk-path="p1-p2" d="M 248 320 H 280" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-end="url(#gk-arrow)" />
+              <path class="gk-path" data-gk-path="p2-p3" d="M 500 320 H 532" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-end="url(#gk-arrow)" />
+              <path class="gk-path" data-gk-path="p3-p4" d="M 752 320 H 784" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-end="url(#gk-arrow)" />
 
               <!-- Row 1 Nodes -->
               <g class="gk-node" data-gk-node="chat">
-                <rect x="28" y="40" width="172" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
-                <text x="44" y="67" fill="#17181a" font-size="15" font-weight="600">日常聊天入口</text>
-                <text x="44" y="86" fill="#52504a" font-size="12">低门槛下发任务</text>
+                <rect x="28" y="42" width="172" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.4" />
+                <text x="44" y="69" fill="#17181a" font-size="15" font-weight="650">日常聊天入口</text>
+                <text x="44" y="88" fill="#313235" font-size="12">低门槛下发任务</text>
               </g>
               <g class="gk-node" data-gk-node="session">
-                <rect x="246" y="40" width="180" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
-                <text x="262" y="67" fill="#17181a" font-size="15" font-weight="600">无状态会话</text>
-                <text x="262" y="86" fill="#52504a" font-size="12">随时可替换不失忆</text>
+                <rect x="246" y="42" width="180" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.4" />
+                <text x="262" y="69" fill="#17181a" font-size="15" font-weight="650">无状态会话</text>
+                <text x="262" y="88" fill="#313235" font-size="12">随时可替换不失忆</text>
               </g>
               <g class="gk-node is-accent-box" data-gk-node="board">
-                <rect x="476" y="40" width="496" height="60" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.6" />
-                <text x="494" y="67" fill="#17181a" font-size="15" font-weight="650">持久化话题黑板 · Agent Board</text>
-                <text x="494" y="86" fill="#1e4d6b" font-size="12.5">持久化黑板路由 · 事件订阅唤醒 · 并发话题状态外置隔离</text>
+                <rect x="476" y="42" width="496" height="60" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.7" />
+                <text x="494" y="69" fill="#17181a" font-size="15" font-weight="700">持久化话题黑板 · Agent Board</text>
+                <text x="494" y="88" fill="#13354a" font-size="12.5">持久化黑板路由 · 事件订阅唤醒 · 并发话题状态外置隔离</text>
               </g>
 
               <!-- Row 2: Board Keeper 3-level Cascade -->
               <g class="gk-node gk-tier" data-gk-node="l1">
-                <rect x="28" y="164" width="318" height="70" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
-                <text x="44" y="193" fill="#17181a" font-size="15" font-weight="650">L1　原会话续推</text>
-                <text x="44" y="215" fill="#52504a" font-size="12.5">第一级：轻量中断直接在原会话续跑</text>
+                <rect x="28" y="166" width="318" height="70" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.4" />
+                <text x="44" y="195" fill="#17181a" font-size="15" font-weight="700">L1　原会话续推</text>
+                <text x="44" y="217" fill="#313235" font-size="12.5">第一级：轻量中断直接在原会话续跑</text>
               </g>
               <g class="gk-node gk-tier" data-gk-node="l2">
-                <rect x="372" y="164" width="272" height="70" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
-                <text x="388" y="193" fill="#17181a" font-size="15" font-weight="650">L2　结构化交接换会话</text>
-                <text x="388" y="215" fill="#52504a" font-size="12.5">第二级：从黑板拉取状态换新会话</text>
+                <rect x="372" y="166" width="272" height="70" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.4" />
+                <text x="388" y="195" fill="#17181a" font-size="15" font-weight="700">L2　结构化交接换会话</text>
+                <text x="388" y="217" fill="#313235" font-size="12.5">第二级：从黑板拉取状态换新会话</text>
               </g>
               <g class="gk-node gk-tier is-accent-box" data-gk-node="l3">
-                <rect x="676" y="164" width="296" height="70" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.5" />
-                <text x="692" y="193" fill="#17181a" font-size="15" font-weight="650">L3　模型动态升级</text>
-                <text x="692" y="215" fill="#1e4d6b" font-size="12.5">第三级：连续受阻时升级模型接力</text>
+                <rect x="676" y="166" width="296" height="70" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.6" />
+                <text x="692" y="195" fill="#17181a" font-size="15" font-weight="700">L3　模型动态升级</text>
+                <text x="692" y="217" fill="#13354a" font-size="12.5">第三级：连续受阻时升级模型接力</text>
               </g>
 
               <!-- Row 3: Delivery Pipeline -->
               <g class="gk-node gk-pipe" data-gk-node="p1">
-                <rect x="28" y="288" width="220" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-                <text x="46" y="321" fill="#17181a" font-size="15" font-weight="600">1　问题定位</text>
+                <rect x="28" y="292" width="220" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.4" />
+                <text x="46" y="325" fill="#17181a" font-size="15" font-weight="650">1　问题定位</text>
               </g>
               <g class="gk-node gk-pipe" data-gk-node="p2">
-                <rect x="282" y="288" width="218" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-                <text x="300" y="321" fill="#17181a" font-size="15" font-weight="600">2　代码实现</text>
+                <rect x="282" y="292" width="218" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.4" />
+                <text x="300" y="325" fill="#17181a" font-size="15" font-weight="650">2　代码实现</text>
               </g>
               <g class="gk-node gk-pipe" data-gk-node="p3">
-                <rect x="534" y="288" width="218" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
-                <text x="552" y="321" fill="#17181a" font-size="15" font-weight="600">3　实机验证</text>
+                <rect x="534" y="292" width="218" height="56" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.4" />
+                <text x="552" y="325" fill="#17181a" font-size="15" font-weight="650">3　实机验证</text>
               </g>
               <g class="gk-node gk-pipe is-pass-box" data-gk-node="p4">
-                <rect x="786" y="288" width="186" height="56" fill="#e3f0ea" stroke="#1b6246" stroke-width="1.5" />
-                <text x="804" y="321" fill="#17181a" font-size="15" font-weight="650">4　代码审查</text>
+                <rect x="786" y="292" width="186" height="56" fill="#e3f0ea" stroke="#1b6246" stroke-width="1.7" />
+                <text x="804" y="325" fill="#17181a" font-size="15" font-weight="700">4　代码审查</text>
               </g>
 
               <!-- Row 4: Memory layer -->
               <g class="gk-node" data-gk-node="memory">
-                <rect x="28" y="362" width="944" height="44" fill="#f3f1eb" stroke="#b7b2a6" stroke-width="1.2" />
-                <text x="46" y="389" fill="#17181a" font-size="13.5" font-weight="600">底层支撑：三层隔离记忆 · Reflexion 易错点检索注入</text>
-                <text x="954" y="389" text-anchor="end" fill="#1e4d6b" font-size="13.5" font-weight="700">自动交付 230+ 任务</text>
+                <rect x="28" y="368" width="944" height="46" fill="#f3f1eb" stroke="#8c877c" stroke-width="1.3" />
+                <text x="46" y="396" fill="#17181a" font-size="13.5" font-weight="650">底层支撑：三层隔离记忆 · Reflexion 易错点检索注入</text>
+                <text x="954" y="396" text-anchor="end" fill="#13354a" font-size="14" font-weight="700">自动交付 230+ 任务</text>
               </g>
 
-              <!-- Animated Task Packet Marker -->
-              <g id="gk-packet" transform="translate(114, 70)">
-                <circle class="gk-packet-halo" r="13" fill="rgba(30,77,107,0.18)" />
-                <circle class="gk-packet-core" r="6" fill="#1e4d6b" stroke="#fbfaf7" stroke-width="2" />
+              <!-- Animated Task Packet Marker (travels along top-right status ports, never overlapping node text) -->
+              <g id="gk-packet" class="js-only" transform="translate(956, 306)">
+                <circle class="gk-packet-halo" r="11" fill="rgba(27,98,70,0.22)" />
+                <circle class="gk-packet-core" r="5.5" fill="#1b6246" stroke="#fbfaf7" stroke-width="2" />
+              </g>
+            </svg>
+
+            <!-- Mobile Vertical Topology SVG (fits 360px / 390px natively with ZERO horizontal scrolling) -->
+            <svg
+              id="grokko-svg-mobile"
+              class="grokko-svg-mobile"
+              viewBox="0 0 340 726"
+              role="img"
+              aria-labelledby="grokko-svg-m-title grokko-svg-m-desc"
+            >
+              <title id="grokko-svg-m-title">Grokko Agent Board 与 Board Keeper 三级中断自愈示意图（竖版）</title>
+              <desc id="grokko-svg-m-desc">
+                竖向流程：日常聊天入口进入无状态会话并与 Agent Board 话题黑板双向同步，中断后由 Board Keeper 按 L1 原会话续推、L2 结构化交接换会话、L3 模型动态升级恢复，进入四步交付流水线，自动交付 230+ 任务。
+              </desc>
+              <defs>
+                <marker id="gkm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#1e4d6b" />
+                </marker>
+                <marker id="gkm-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#52504a" />
+                </marker>
+                <marker id="gkm-arrow-alert" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#9e321f" />
+                </marker>
+                <marker id="gkm-arrow-pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" fill="#1b6246" />
+                </marker>
+              </defs>
+
+              <rect width="340" height="726" fill="#fbfaf7" />
+
+              <!-- Lane 01 -->
+              <text x="12" y="24" fill="#1e4d6b" font-size="12" font-weight="700">01 会话与话题黑板</text>
+
+              <!-- Chat -> Session -->
+              <path class="gk-path" data-gk-path="entry" d="M 154 66 H 182" stroke="#52504a" stroke-width="1.6" fill="none" marker-end="url(#gkm-arrow-muted)" />
+              <!-- Session <-> Agent Board -->
+              <path class="gk-path" data-gk-path="board" d="M 256 96 V 118" stroke="#1e4d6b" stroke-width="1.8" fill="none" marker-start="url(#gkm-arrow)" marker-end="url(#gkm-arrow)" />
+
+              <g class="gk-node" data-gk-node="chat">
+                <rect x="12" y="36" width="142" height="58" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="22" y="61" fill="#17181a" font-size="13.5" font-weight="700">日常聊天入口</text>
+                <text x="22" y="80" fill="#313235" font-size="11.5">低门槛下发任务</text>
+              </g>
+              <g class="gk-node" data-gk-node="session">
+                <rect x="184" y="36" width="144" height="58" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="194" y="61" fill="#17181a" font-size="13.5" font-weight="700">无状态会话</text>
+                <text x="194" y="80" fill="#313235" font-size="11.5">随时可替换不失忆</text>
+              </g>
+              <g class="gk-node is-accent-box" data-gk-node="board">
+                <rect x="12" y="120" width="316" height="60" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.6" />
+                <text x="24" y="145" fill="#17181a" font-size="14" font-weight="700">持久化话题黑板 · Agent Board</text>
+                <text x="24" y="166" fill="#13354a" font-size="11.5">黑板路由 · 事件订阅唤醒 · 并发状态外置隔离</text>
+              </g>
+
+              <!-- Interrupt drop from Board/Session into L1 (routed at x=256 clear of lane 02 label) -->
+              <path class="gk-path" data-gk-path="fault" d="M 256 180 V 222" stroke="#9e321f" stroke-width="1.7" stroke-dasharray="4 3" fill="none" marker-end="url(#gkm-arrow-alert)" />
+              <!-- Board state handoff line down right margin into L2 -->
+              <path class="gk-path" data-gk-path="handoff" d="M 314 180 V 330 H 302" stroke="#1e4d6b" stroke-width="1.5" stroke-dasharray="3 3" fill="none" marker-end="url(#gkm-arrow)" />
+
+              <!-- Lane 02 -->
+              <text x="12" y="210" fill="#9e321f" font-size="12" font-weight="700">02 Board Keeper 确定性中断自愈</text>
+
+              <g class="gk-node gk-tier" data-gk-node="l1">
+                <rect x="12" y="224" width="286" height="58" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="24" y="249" fill="#17181a" font-size="14" font-weight="700">L1　原会话续推</text>
+                <text x="24" y="269" fill="#313235" font-size="11.5">第一级：轻量中断直接在原会话续跑</text>
+              </g>
+              <path class="gk-path" data-gk-path="l1-l2" d="M 155 282 V 300" stroke="#1e4d6b" stroke-width="1.7" fill="none" marker-end="url(#gkm-arrow)" />
+
+              <g class="gk-node gk-tier" data-gk-node="l2">
+                <rect x="12" y="302" width="286" height="58" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="24" y="327" fill="#17181a" font-size="14" font-weight="700">L2　结构化交接换会话</text>
+                <text x="24" y="347" fill="#313235" font-size="11.5">第二级：从黑板拉取状态换新会话</text>
+              </g>
+              <path class="gk-path" data-gk-path="l2-l3" d="M 155 360 V 378" stroke="#1e4d6b" stroke-width="1.7" fill="none" marker-end="url(#gkm-arrow)" />
+
+              <g class="gk-node gk-tier is-accent-box" data-gk-node="l3">
+                <rect x="12" y="380" width="286" height="58" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.6" />
+                <text x="24" y="405" fill="#17181a" font-size="14" font-weight="700">L3　模型动态升级</text>
+                <text x="24" y="425" fill="#13354a" font-size="11.5">第三级：连续受阻时升级模型接力</text>
+              </g>
+
+              <!-- Recovery green connector into Delivery Pipeline (routed clear of lane 03 label) -->
+              <path class="gk-path" data-gk-path="recover" d="M 256 438 V 475 H 84 V 486" stroke="#1b6246" stroke-width="1.8" fill="none" marker-end="url(#gkm-arrow-pass)" />
+
+              <!-- Lane 03 -->
+              <text x="12" y="462" fill="#1e4d6b" font-size="12" font-weight="700">03 交付流水线 · 自动交付 230+ 任务</text>
+
+              <!-- 2x2 Pipeline Grid -->
+              <g class="gk-node gk-pipe" data-gk-node="p1">
+                <rect x="12" y="488" width="144" height="54" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="24" y="520" fill="#17181a" font-size="14" font-weight="650">1　问题定位</text>
+              </g>
+              <path class="gk-path" data-gk-path="p1-p2" d="M 156 515 H 182" stroke="#1e4d6b" stroke-width="1.7" fill="none" marker-end="url(#gkm-arrow)" />
+
+              <g class="gk-node gk-pipe" data-gk-node="p2">
+                <rect x="184" y="488" width="144" height="54" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="196" y="520" fill="#17181a" font-size="14" font-weight="650">2　代码实现</text>
+              </g>
+              <path class="gk-path" data-gk-path="p2-p3" d="M 256 542 V 558 H 84 V 574" stroke="#1e4d6b" stroke-width="1.7" fill="none" marker-end="url(#gkm-arrow)" />
+
+              <g class="gk-node gk-pipe" data-gk-node="p3">
+                <rect x="12" y="576" width="144" height="54" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.3" />
+                <text x="24" y="608" fill="#17181a" font-size="14" font-weight="650">3　实机验证</text>
+              </g>
+              <path class="gk-path" data-gk-path="p3-p4" d="M 156 603 H 182" stroke="#1e4d6b" stroke-width="1.7" fill="none" marker-end="url(#gkm-arrow)" />
+
+              <g class="gk-node gk-pipe is-pass-box" data-gk-node="p4">
+                <rect x="184" y="576" width="144" height="54" fill="#e3f0ea" stroke="#1b6246" stroke-width="1.7" />
+                <text x="196" y="608" fill="#17181a" font-size="14" font-weight="700">4　代码审查</text>
+              </g>
+
+              <!-- Memory Bar -->
+              <g class="gk-node" data-gk-node="memory">
+                <rect x="12" y="650" width="316" height="60" fill="#f3f1eb" stroke="#8c877c" stroke-width="1.2" />
+                <text x="24" y="675" fill="#17181a" font-size="12.5" font-weight="650">底层支撑：三层隔离记忆 · Reflexion 检索注入</text>
+                <text x="24" y="696" fill="#13354a" font-size="13" font-weight="700">端到端自动交付 230+ 任务</text>
+              </g>
+
+              <!-- Animated Mobile Task Packet (top-right port coordinates, never covers text) -->
+              <g id="gk-packet-m" class="js-only" transform="translate(314, 590)">
+                <circle class="gk-packet-halo" r="10" fill="rgba(27,98,70,0.22)" />
+                <circle class="gk-packet-core" r="5" fill="#1b6246" stroke="#fbfaf7" stroke-width="2" />
               </g>
             </svg>
           </div>
 
           <div class="lab-foot">
-            <p class="lab-status" id="grokko-status-text" role="status" aria-live="polite">
-              话题状态持久化在 Agent Board，中断后按 L1 原会话续推 → L2 结构化交接换会话 → L3 模型动态升级恢复并完成交付。
-            </p>
-            <div class="lab-kpi-inline">
+            <p class="lab-status">无状态会话与话题黑板解耦，中断自动升级恢复，无需人工盯盘。</p>
+            <div class="lab-kpi-inline" id="grokko-kpi-box">
               <span>端到端自动交付</span>
               <strong id="grokko-task-count">230+</strong>
               <span>任务</span>
@@ -504,7 +787,6 @@
         <div class="section-head">
           <p class="section-index">03</p>
           <div>
-            <p class="section-kicker">15 AI TOOLS · 7,318 DOWNLOADS</p>
             <h2>我做过的 AI 工具</h2>
           </div>
         </div>
@@ -520,7 +802,7 @@
         </div>
 
         <div class="lab-card" id="tools-explorer">
-          <div class="tools-toolbar">
+          <div class="tools-toolbar js-only">
             <div class="tools-filters" role="group" aria-label="按工具类型筛选">
               <button type="button" class="filter-btn is-active" data-tool-filter="all" aria-pressed="true">
                 全部 <span>15</span>
@@ -545,7 +827,7 @@
 
           <div class="tools-summary-bar" role="status" aria-live="polite" id="tools-summary-bar">
             <span>当前视图：<strong>全部 15 个工具</strong>（默认主列高下载 9 个，其余 6 个收起在下方）</span>
-            <span class="tools-total-chip">15 个作品合计 <strong>7,318</strong> 下载</span>
+            <span class="tools-total-chip" id="tools-total-chip">15 个作品合计 <strong id="tools-total-num">7,318</strong> 下载</span>
           </div>
 
           <!-- Interactive Bubble Chart Panel (rendered by JS when switched to bubbles) -->
@@ -585,7 +867,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>1.1k</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-1">
                   <p>让 Agent 独立重做示例任务，再对比实现结果，找出可改进的编码方式。</p>
@@ -600,7 +882,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>944</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-2">
                   <p>让 Agent 定期梳理代码库，帮助读懂目录结构和模块关系。</p>
@@ -615,7 +897,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>929</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-3">
                   <p>把复杂任务拆成执行计划，确认后按依赖顺序推进并复核结果。</p>
@@ -630,7 +912,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>911</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-4">
                   <p>把需求和缺陷整理成每周工作计划，确认后按步骤推进。</p>
@@ -645,7 +927,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-ext"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>822</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-5">
                   <p>通过对话把任务交给 AI 团队，跟进成员的分工与进度。</p>
@@ -660,7 +942,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-ext"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>683</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-6">
                   <p>把聊天消息整理成摘要。</p>
@@ -675,7 +957,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>606</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-7">
                   <p>从多条消息中提炼关键信息，生成可快速浏览的摘要。</p>
@@ -690,7 +972,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>551</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-8">
                   <p>把工作成果与个人贡献整理成绩效总结初稿。</p>
@@ -705,7 +987,7 @@
                   </span>
                   <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                   <strong class="tool-num"><span class="sr-only">下载量 </span>547</strong>
-                  <span class="tool-chevron" aria-hidden="true"></span>
+                  <span class="tool-chevron js-only" aria-hidden="true"></span>
                 </button>
                 <div class="tool-desc" id="tool-desc-9">
                   <p>从色彩、排版和间距入手设计界面，也覆盖动效、交互和组件模式。</p>
@@ -725,7 +1007,7 @@
                       </span>
                       <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                       <strong class="tool-num"><span class="sr-only">下载量 </span>129</strong>
-                      <span class="tool-chevron" aria-hidden="true"></span>
+                      <span class="tool-chevron js-only" aria-hidden="true"></span>
                     </button>
                     <div class="tool-desc" id="tool-desc-10">
                       <p>让多个 Agent 分别负责协调、执行与复核，协作完成复杂任务。</p>
@@ -740,7 +1022,7 @@
                       </span>
                       <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-mcp"></i></span>
                       <strong class="tool-num"><span class="sr-only">下载量 </span>66</strong>
-                      <span class="tool-chevron" aria-hidden="true"></span>
+                      <span class="tool-chevron js-only" aria-hidden="true"></span>
                     </button>
                     <div class="tool-desc" id="tool-desc-11">
                       <p>无需调用大语言模型，也能为 Agent 保存经验、检索历史记录并匹配技能。</p>
@@ -755,7 +1037,7 @@
                       </span>
                       <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill is-mcp"></i></span>
                       <strong class="tool-num"><span class="sr-only">下载量 </span>14</strong>
-                      <span class="tool-chevron" aria-hidden="true"></span>
+                      <span class="tool-chevron js-only" aria-hidden="true"></span>
                     </button>
                     <div class="tool-desc" id="tool-desc-12">
                       <p>接收状态信息，快速返回分类、评分或是非判断等结构化结果。</p>
@@ -770,7 +1052,7 @@
                       </span>
                       <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                       <strong class="tool-num"><span class="sr-only">下载量 </span>4</strong>
-                      <span class="tool-chevron" aria-hidden="true"></span>
+                      <span class="tool-chevron js-only" aria-hidden="true"></span>
                     </button>
                     <div class="tool-desc" id="tool-desc-13">
                       <p>让当前 Agent 直接完成适合独立处理的任务，不额外派发给其他 Agent。</p>
@@ -785,7 +1067,7 @@
                       </span>
                       <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                       <strong class="tool-num"><span class="sr-only">下载量 </span>3</strong>
-                      <span class="tool-chevron" aria-hidden="true"></span>
+                      <span class="tool-chevron js-only" aria-hidden="true"></span>
                     </button>
                     <div class="tool-desc" id="tool-desc-14">
                       <p>把自然语言需求整理成节点与连线，输出结构化的节点图 JSON。</p>
@@ -800,7 +1082,7 @@
                       </span>
                       <span class="tool-track" aria-hidden="true"><i class="tool-bar-fill"></i></span>
                       <strong class="tool-num"><span class="sr-only">下载量 </span>3</strong>
-                      <span class="tool-chevron" aria-hidden="true"></span>
+                      <span class="tool-chevron js-only" aria-hidden="true"></span>
                     </button>
                     <div class="tool-desc" id="tool-desc-15">
                       <p>在不同工作区之间同步技能、工具配置和快捷方式。</p>
@@ -818,7 +1100,6 @@
         <div class="section-head">
           <p class="section-index">04</p>
           <div>
-            <p class="section-kicker">OFFLINE BAKING · FRAME BUDGET · GAS</p>
             <h2>万象馆路径离线烘焙与生物 GAS 架构</h2>
           </div>
         </div>
@@ -840,7 +1121,7 @@
               <span class="lab-tag">Editor 实测 · 慢放示意按真实比例换算</span>
               <h3>单帧耗时同场竞速：8.63 ms vs 0.43 ms</h3>
             </div>
-            <div class="lab-controls">
+            <div class="lab-controls js-only">
               <div class="step-pills" role="group" aria-label="选择时间标尺">
                 <button type="button" class="pill-btn is-active" data-wx-scale="budget" aria-pressed="true">60fps 参照（16.67ms）</button>
                 <button type="button" class="pill-btn" data-wx-scale="direct" aria-pressed="false">直接对比（8.63ms）</button>
@@ -889,12 +1170,18 @@
                 </div>
                 <div class="race-track">
                   <div class="race-bar is-after" id="wx-bar-after"></div>
+                  <span class="race-finish-pin" id="wx-after-pin" aria-hidden="true">✓ 0.43 ms</span>
                 </div>
                 <div class="race-row-foot">
                   <span id="wx-note-after">仅占 16.67 ms 参照帧预算 2.6% · 释放 8.20 ms</span>
                   <span class="race-state is-done" id="wx-state-after">0.43 ms 完成（下降 95%）</span>
                 </div>
               </div>
+            </div>
+
+            <div class="race-summary-strip" id="wx-summary-strip">
+              <span>同起跑线按真实耗时比例 20.1 : 1 同步推进（示意）</span>
+              <strong>8.63 ms → 0.43 ms · 下降 95%（Editor 实测）</strong>
             </div>
           </div>
 
@@ -939,7 +1226,6 @@
         <div class="section-head">
           <p class="section-index">05</p>
           <div>
-            <p class="section-kicker">CORE FRAMEWORK · SYNC · ZERO GC</p>
             <h2>商业游戏客户端底层框架</h2>
           </div>
         </div>
@@ -957,8 +1243,8 @@
             </p>
             <div class="micro-chart" aria-label="单家具配表量减少 60% 小型图表">
               <div class="micro-chart-head">
-                <span>单家具配表量</span>
-                <strong>-60%（100% → 40%）</strong>
+                <span>单家具配表量对比</span>
+                <strong id="client-quota-kpi">-60%（100% → 40%）</strong>
               </div>
               <div class="quota-blocks" aria-hidden="true">
                 <i class="is-kept"></i>
@@ -1000,7 +1286,7 @@
             <div class="micro-chart" aria-label="AiQuery 搜索耗时降至 30% 且 0 GC 小型图表">
               <div class="micro-chart-head">
                 <span>AiQuery 搜索耗时与内存分配</span>
-                <strong>降至 30% · 0 GC</strong>
+                <strong id="client-aiquery-kpi">降至 30% · 0 GC</strong>
               </div>
               <div class="micro-bars">
                 <div class="micro-bar-row">
@@ -1015,11 +1301,11 @@
                 </div>
               </div>
               <div class="zero-gc-strip" aria-hidden="true">
-                <span class="zero-gc-label">GC 分配曲线（示意）</span>
+                <span class="zero-gc-label">运行期 GC 分配（示意）</span>
                 <svg viewBox="0 0 260 26" class="zero-gc-svg">
-                  <line x1="0" y1="20" x2="260" y2="20" stroke="#d4d0c6" stroke-dasharray="3 3" />
-                  <path class="zero-gc-line" d="M 0 20 L 260 20" stroke="#1f6a4d" stroke-width="2.2" fill="none" />
-                  <circle class="zero-gc-dot" cx="250" cy="20" r="3.5" fill="#1f6a4d" />
+                  <line x1="0" y1="20" x2="260" y2="20" stroke="#c5c0b4" stroke-dasharray="3 3" />
+                  <path class="zero-gc-line" d="M 0 20 L 260 20" stroke="#1b6246" stroke-width="2.2" fill="none" />
+                  <circle class="zero-gc-dot" cx="250" cy="20" r="3.5" fill="#1b6246" />
                 </svg>
                 <strong class="zero-gc-val">0 GC</strong>
               </div>
@@ -1072,7 +1358,6 @@
         <div class="section-head">
           <p class="section-index">06</p>
           <div>
-            <p class="section-kicker">TECHNICAL STACK</p>
             <h2>技术栈</h2>
           </div>
         </div>
@@ -1095,7 +1380,6 @@
         <div class="section-head">
           <p class="section-index">07</p>
           <div>
-            <p class="section-kicker">INDEPENDENT ENGINEERING · AI COLLABORATION</p>
             <h2>独立工程实践（业余自驱项目）</h2>
           </div>
         </div>
@@ -1114,9 +1398,9 @@
           <div class="lab-head">
             <div class="lab-title-group">
               <span class="lab-tag">示意波形 · 按真实回归数据 119 → 0 呈现</span>
-              <h3>A–G 七类音频跳变回归：119 → 0</h3>
+              <h3>A–G 七类音频跳变客观回归</h3>
             </div>
-            <div class="lab-controls">
+            <div class="lab-controls js-only">
               <div class="step-pills" role="group" aria-label="波形状态切换">
                 <button type="button" class="pill-btn" data-audio-mode="before" aria-pressed="false">修复前（119）</button>
                 <button type="button" class="pill-btn is-active" data-audio-mode="sweep" aria-pressed="true">修复对比</button>
@@ -1127,9 +1411,12 @@
           </div>
 
           <div class="scope-telemetry">
-            <div class="scope-kpi">
-              <span>A–G 七类跳变</span>
-              <strong id="audio-glitch-val">119 → 0</strong>
+            <div class="scope-kpi is-state" id="audio-state-kpi">
+              <span id="audio-glitch-label">A–G 七类跳变</span>
+              <strong id="audio-glitch-val">修复前 119 → 修复后 0</strong>
+              <div class="scope-progress-track js-only" aria-hidden="true">
+                <i class="scope-progress-fill" id="audio-progress-fill"></i>
+              </div>
             </div>
             <div class="scope-kpi">
               <span>采样格式</span>
@@ -1148,7 +1435,7 @@
           <div class="scope-canvas-wrap">
             <canvas
               id="audio-scope-canvas"
-              class="scope-canvas"
+              class="scope-canvas js-only"
               role="img"
               aria-label="混音器音频回归示意波形图：修复前存在 119 处 A 至 G 类跳变，修复后降至 0 跳变"
             ></canvas>
@@ -1156,6 +1443,10 @@
               静态摘要：AudioWorklet 48 kHz stereo Float32 PCM 客观回归检测 A–G 七类跳变由 119 降至 0（修复前采集 226.82 s，修复后采集 232.38 s）。
             </p>
           </div>
+
+          <p class="scope-status-line js-only" id="audio-status-text" role="status" aria-live="polite">
+            当前正在对比修复前后波形：右侧显示修复前 119 处 A–G 跳变，左侧显示修复后 0 跳变（可拖拽画面分割线或点选上方状态）。
+          </p>
 
           <div class="regression-suites" aria-label="四组回归测试通过情况">
             <div class="suite-pill"><span>R15 回归</span><strong>67 / 67</strong></div>

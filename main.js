@@ -10,6 +10,10 @@
     window.gsap.registerPlugin(window.ScrollTrigger);
   }
 
+  // Unified motion rhythm constants
+  var EASE_OUT = "power3.out";
+  var EASE_SCAN = "power1.inOut";
+
   var reducedQuery = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
@@ -58,8 +62,59 @@
     obs.observe(el);
   }
 
-  // Global print hooks registry so every Canvas/timeline settles cleanly for PDF
+  function pulseKpi(el) {
+    if (!el || !hasGsap || isReducedMotion()) return;
+    window.gsap.fromTo(
+      el,
+      { scale: 1 },
+      {
+        scale: 1.045,
+        duration: 0.16,
+        yoyo: true,
+        repeat: 1,
+        ease: "power2.out",
+        clearProps: "transform"
+      }
+    );
+  }
+
+  // Global print/reduced-motion hooks registry so every Canvas, timeline & reveal settles cleanly
   var printSettlers = [];
+  var managedTimelines = [];
+
+  function registerTimeline(tl) {
+    if (tl) managedTimelines.push(tl);
+    return tl;
+  }
+
+  function settleAllForPrint() {
+    document.querySelectorAll("details").forEach(function (d) {
+      d.open = true;
+    });
+
+    // Complete & kill all scroll-bound reveal / chart timelines so unscrolled cards are 100% visible
+    managedTimelines.forEach(function (tl) {
+      try {
+        if (tl.scrollTrigger) tl.scrollTrigger.kill();
+        tl.progress(1).kill();
+      } catch (e) {}
+    });
+
+    if (hasGsap) {
+      var cards = document.querySelectorAll(
+        ".section .lab-card, .section .client-card, .mini-panel, .kb-matrix i, .skill-tiles i, .quota-blocks i"
+      );
+      if (cards.length) {
+        window.gsap.set(cards, { clearProps: "opacity,transform,backgroundColor" });
+      }
+    }
+
+    printSettlers.forEach(function (fn) {
+      try {
+        fn();
+      } catch (e) {}
+    });
+  }
 
   /* ==========================================================================
    * 0. HEADER SCROLL SPY & PROGRESS BAR
@@ -150,7 +205,7 @@
   }
 
   /* ==========================================================================
-   * 1. HERO: 923-NODE ABILITY GRAPH CANVAS (GROWTH, WIRING, POINTER & TOUCH)
+   * 1. HERO: 923-NODE ABILITY COMPILER GRAPH (LAYERED GROWTH, PULSES & MAGNETIC FOCUS)
    * ========================================================================== */
   function initHeroGraph() {
     var canvas = document.getElementById("hero-graph-canvas");
@@ -160,91 +215,140 @@
 
     var statusEl = document.getElementById("hero-hud-status");
     var pulseBtn = document.getElementById("hero-pulse-btn");
+    var regrowBtn = document.getElementById("hero-regrow-btn");
     var pauseBtn = document.getElementById("hero-pause-btn");
 
     var TOTAL_REAL_NODES = 923;
-    var width = 800;
-    var height = 430;
+    var width = 1000;
+    var height = 486;
     var isCompact = false;
+    var isDesktopSplit = true;
+    var coreX = 680;
+    var coreY = 235;
     var nodes = [];
     var edges = [];
     var signals = [];
     var userPaused = false;
     var inView = true;
     var rafId = null;
-    var growth = isReducedMotion() ? 1 : 0;
+    // Start at 0.14 so even the very first frame (150ms) displays the glowing compiler core & initial hubs fanning out
+    var growth = isReducedMotion() ? 1 : 0.14;
+    var lockWaveFired = isReducedMotion();
     var time = 0;
 
     // Smooth pointer state via gsap.quickTo()
     var pointer = { x: -999, y: -999, active: 0 };
-    var quickX = hasGsap ? window.gsap.quickTo(pointer, "x", { duration: 0.22, ease: "power3.out" }) : null;
-    var quickY = hasGsap ? window.gsap.quickTo(pointer, "y", { duration: 0.22, ease: "power3.out" }) : null;
-    var quickA = hasGsap ? window.gsap.quickTo(pointer, "active", { duration: 0.25, ease: "power2.out" }) : null;
+    var quickX = hasGsap ? window.gsap.quickTo(pointer, "x", { duration: 0.2, ease: "power3.out" }) : null;
+    var quickY = hasGsap ? window.gsap.quickTo(pointer, "y", { duration: 0.2, ease: "power3.out" }) : null;
+    var quickA = hasGsap ? window.gsap.quickTo(pointer, "active", { duration: 0.24, ease: "power2.out" }) : null;
 
-    var wave = { active: false, x: 0, y: 0, r: 0, maxR: 600 };
+    var wave = { active: false, x: 0, y: 0, r: 0, maxR: 650 };
 
     function buildTopology() {
       var dims = setCanvasDPR(canvas, ctx);
       width = dims.w;
       height = dims.h;
-      isCompact = window.innerWidth <= 768;
+      isCompact = window.innerWidth <= 960;
+      isDesktopSplit = window.innerWidth > 960;
 
-      var count = isCompact ? 260 : TOTAL_REAL_NODES;
-      var rng = mulberry32(9232026);
+      // Exact 923 real nodes on desktop; 300 crisp hierarchical nodes on mobile (annotated as 923)
+      var count = isCompact ? 300 : TOTAL_REAL_NODES;
+      var rng = mulberry32(92320262);
       nodes = [];
       edges = [];
       signals = [];
 
-      // Anchor clusters primarily on right/open area on desktop, full-bleed on mobile
-      var isDesktopSplit = window.innerWidth > 960;
-      var minX = isDesktopSplit ? width * 0.44 : width * 0.05;
-      var maxX = width * 0.96;
-      var minY = height * 0.07;
-      var maxY = height * 0.90;
-
-      // 7 Ability IR structural cluster centers
-      var hubs = [
-        { rx: 0.26, ry: 0.26, weight: 0.16 },
-        { rx: 0.56, ry: 0.20, weight: 0.15 },
-        { rx: 0.84, ry: 0.28, weight: 0.14 },
-        { rx: 0.44, ry: 0.52, weight: 0.19 },
-        { rx: 0.74, ry: 0.56, weight: 0.14 },
-        { rx: 0.24, ry: 0.78, weight: 0.11 },
-        { rx: 0.62, ry: 0.82, weight: 0.11 }
-      ];
-
+      var minX = isDesktopSplit ? width * 0.39 : width * 0.05;
+      var maxX = width * 0.965;
+      var minY = height * 0.075;
+      var maxY = isDesktopSplit ? height * 0.87 : height * 0.92;
       var spanX = maxX - minX;
       var spanY = maxY - minY;
-      var originX = minX + spanX * 0.44;
-      var originY = minY + spanY * 0.52;
 
-      for (var i = 0; i < count; i++) {
-        var isAmbient = isDesktopSplit && i % 11 === 0;
-        var bx, by, clusterIdx;
+      coreX = minX + spanX * (isDesktopSplit ? 0.49 : 0.50);
+      coreY = minY + spanY * 0.49;
+
+      // 9 structural Ability IR subsystem hubs: 1 central core + 8 orbital clusters
+      var hubSpecs = [
+        { x: coreX, y: coreY, birth: 0.0, core: true },
+        { x: minX + spanX * 0.20, y: minY + spanY * 0.22, birth: 0.09 },
+        { x: minX + spanX * 0.50, y: minY + spanY * 0.14, birth: 0.11 },
+        { x: minX + spanX * 0.82, y: minY + spanY * 0.21, birth: 0.13 },
+        { x: minX + spanX * 0.88, y: minY + spanY * 0.54, birth: 0.15 },
+        { x: minX + spanX * 0.76, y: minY + spanY * 0.84, birth: 0.17 },
+        { x: minX + spanX * 0.44, y: minY + spanY * 0.87, birth: 0.18 },
+        { x: minX + spanX * 0.16, y: minY + spanY * 0.77, birth: 0.19 },
+        { x: minX + spanX * 0.11, y: minY + spanY * 0.47, birth: 0.14 }
+      ];
+
+      // 0..8: Core & 8 Subsystem Hubs
+      for (var h = 0; h < hubSpecs.length; h++) {
+        nodes.push({
+          id: h,
+          bx: hubSpecs[h].x,
+          by: hubSpecs[h].y,
+          x: hubSpecs[h].x,
+          y: hubSpecs[h].y,
+          r: hubSpecs[h].core ? 6.2 : 4.2,
+          phase: rng() * Math.PI * 2,
+          speed: 0.28 + rng() * 0.28,
+          birth: hubSpecs[h].birth,
+          tier: hubSpecs[h].core ? 0 : 1,
+          gate: false,
+          ambient: false,
+          cluster: h
+        });
+      }
+
+      // Connect core (0) to all 8 orbital hubs + outer ring conduits + cross chords
+      for (var hi = 1; hi < hubSpecs.length; hi++) {
+        edges.push({ a: 0, b: hi, birth: hubSpecs[hi].birth, kind: "backbone" });
+        var nextHub = hi === hubSpecs.length - 1 ? 1 : hi + 1;
+        edges.push({
+          a: hi,
+          b: nextHub,
+          birth: Math.max(hubSpecs[hi].birth, hubSpecs[nextHub].birth) + 0.04,
+          kind: "backbone"
+        });
+      }
+      // 3 crisp architectural chords across the hub constellation
+      edges.push({ a: 1, b: 3, birth: 0.22, kind: "backbone" });
+      edges.push({ a: 2, b: 5, birth: 0.24, kind: "backbone" });
+      edges.push({ a: 4, b: 7, birth: 0.25, kind: "backbone" });
+
+      // 9..midEnd: Mid-tier branch nodes (directly wired to their cluster hub)
+      var midCount = isCompact ? 56 : 112;
+      var midEnd = hubSpecs.length + midCount;
+
+      for (var i = hubSpecs.length; i < count; i++) {
+        var isMid = i < midEnd;
+        var isAmbient = isDesktopSplit && !isMid && i % 16 === 0;
+        var clusterIdx = i % hubSpecs.length;
+        var hub = nodes[clusterIdx];
+        var bx, by;
+
         if (isAmbient) {
-          // Sparse drafting nodes gently extending into left paper margin
-          bx = width * (0.04 + rng() * 0.42);
+          // Subtle drafting periphery extending softly behind editorial edge
+          bx = width * (0.04 + rng() * 0.36);
           by = height * (0.08 + rng() * 0.84);
-          clusterIdx = 0;
         } else {
-          clusterIdx = i % hubs.length;
-          var h = hubs[clusterIdx];
           var angle = rng() * Math.PI * 2;
-          // Gaussian-like spread around cluster center
-          var spread = (rng() + rng()) * 0.5;
-          var radX = spanX * (0.09 + spread * 0.22);
-          var radY = spanY * (0.12 + spread * 0.26);
-          bx = minX + h.rx * spanX + Math.cos(angle) * radX;
-          by = minY + h.ry * spanY + Math.sin(angle) * radY;
-          bx = Math.max(minX - 18, Math.min(maxX, bx));
+          var spread = isMid ? 0.24 + rng() * 0.44 : 0.14 + (rng() + rng()) * 0.56;
+          var rx = spanX * (isMid ? 0.14 : 0.20) * spread;
+          var ry = spanY * (isMid ? 0.18 : 0.25) * spread;
+          bx = hub.bx + Math.cos(angle) * rx;
+          by = hub.by + Math.sin(angle) * ry;
+          bx = Math.max(minX - (isDesktopSplit ? 34 : 0), Math.min(maxX, bx));
           by = Math.max(minY, Math.min(maxY, by));
         }
 
-        var distFromOrigin = Math.hypot(bx - originX, by - originY);
-        var maxDist = Math.hypot(spanX, spanY) * 0.8 + 1;
-        var birth = Math.min(0.88, (distFromOrigin / maxDist) * 0.78 + rng() * 0.12);
-        var isHub = i < hubs.length * 3;
-        var isGateNode = i % 29 === 0;
+        var distFromHub = Math.hypot(bx - hub.bx, by - hub.by);
+        var maxLocal = Math.hypot(spanX * 0.22, spanY * 0.26) + 1;
+        var birth = isMid
+          ? Math.min(0.54, hub.birth + 0.10 + (distFromHub / maxLocal) * 0.24)
+          : Math.min(0.88, hub.birth + 0.26 + (distFromHub / maxLocal) * 0.46 + rng() * 0.08);
+
+        var isGate = !isAmbient && i % 17 === 0;
 
         nodes.push({
           id: i,
@@ -252,19 +356,29 @@
           by: by,
           x: bx,
           y: by,
-          r: isHub ? 2.8 : isGateNode ? 2.1 : 1.15 + rng() * 0.85,
+          r: isMid ? 2.85 : isGate ? 2.3 : 1.45 + rng() * 0.85,
           phase: rng() * Math.PI * 2,
-          speed: 0.35 + rng() * 0.55,
+          speed: 0.34 + rng() * 0.52,
           birth: birth,
-          hub: isHub,
-          gate: isGateNode,
+          tier: isMid ? 2 : 3,
+          gate: isGate,
           ambient: isAmbient,
           cluster: clusterIdx
         });
+
+        // Wire every mid-tier node cleanly from its parent hub so branch growth visibly fans out
+        if (isMid) {
+          edges.push({
+            a: clusterIdx,
+            b: i,
+            birth: birth - 0.05,
+            kind: "branch"
+          });
+        }
       }
 
-      // Build clean local cluster edges + inter-hub trunk conduits (using spatial grid for O(N))
-      var cellSize = isCompact ? 56 : 44;
+      // Spatial hash grid for crisp local cluster meshing (O(N))
+      var cellSize = isCompact ? 54 : 44;
       var grid = Object.create(null);
       for (var n = 0; n < nodes.length; n++) {
         var gx = Math.floor(nodes[n].bx / cellSize);
@@ -274,28 +388,29 @@
         grid[key].push(n);
       }
 
-      var maxEdgeDist = isCompact ? 54 : 40;
-      for (var a = 0; a < nodes.length; a++) {
+      var maxEdgeDist = isCompact ? 52 : 42;
+      for (var a = hubSpecs.length; a < nodes.length; a++) {
         var na = nodes[a];
         if (na.ambient && a % 2 === 1) continue;
         var cgx = Math.floor(na.bx / cellSize);
         var cgy = Math.floor(na.by / cellSize);
+        var maxLinks = na.tier === 2 ? 3 : 2;
         var linked = 0;
-        for (var dx = -1; dx <= 1 && linked < 2; dx++) {
-          for (var dy = -1; dy <= 1 && linked < 2; dy++) {
+        for (var dx = -1; dx <= 1 && linked < maxLinks; dx++) {
+          for (var dy = -1; dy <= 1 && linked < maxLinks; dy++) {
             var bucket = grid[cgx + dx + "," + (cgy + dy)];
             if (!bucket) continue;
-            for (var bi = 0; bi < bucket.length && linked < 2; bi++) {
+            for (var bi = 0; bi < bucket.length && linked < maxLinks; bi++) {
               var b = bucket[bi];
-              if (b <= a) continue;
+              if (b >= a) continue;
               var nb = nodes[b];
               var d = Math.hypot(na.bx - nb.bx, na.by - nb.by);
-              if (d > 7 && d < maxEdgeDist) {
+              if (d > 8 && d < maxEdgeDist) {
                 edges.push({
-                  a: a,
-                  b: b,
-                  birth: Math.max(na.birth, nb.birth),
-                  trunk: na.hub || nb.hub
+                  a: b,
+                  b: a,
+                  birth: Math.max(na.birth, nb.birth) - 0.02,
+                  kind: na.tier === 2 || nb.tier === 2 ? "branch" : "leaf"
                 });
                 linked++;
               }
@@ -304,54 +419,69 @@
         }
       }
 
-      // Add explicit backbone highways between hub nodes
-      for (var hi = 0; hi < Math.min(20, nodes.length - 1); hi++) {
-        var target = (hi + 3) % Math.min(21, nodes.length);
-        edges.push({
-          a: hi,
-          b: target,
-          birth: Math.max(nodes[hi].birth, nodes[target].birth),
-          trunk: true
-        });
-      }
-
-      // Travelling compilation signals along trunk edges
-      var trunkEdges = edges.filter(function (e) {
-        return e.trunk;
+      // Travelling luminous compilation signals along backbone & branch highways
+      var highwayEdges = edges.filter(function (e) {
+        return e.kind === "backbone" || e.kind === "branch";
       });
-      var sigCount = Math.min(isCompact ? 10 : 22, trunkEdges.length);
+      var sigCount = Math.min(isCompact ? 16 : 30, highwayEdges.length);
       for (var si = 0; si < sigCount; si++) {
         signals.push({
-          edge: trunkEdges[Math.floor((si / sigCount) * trunkEdges.length)],
+          edge: highwayEdges[Math.floor((si / sigCount) * highwayEdges.length)],
           t: rng(),
-          speed: 0.25 + rng() * 0.45
+          speed: 0.26 + rng() * 0.42,
+          green: si % 3 === 0
         });
       }
     }
 
-    function updateHud(activeNearby) {
+    var lastHudSig = "";
+    function updateHud(activeNearby, grownRealCount) {
       if (!statusEl) return;
       var suffix = isCompact ? " · 移动端轻量渲染" : "";
+      var sig = userPaused
+        ? "paused"
+        : growth < 0.99
+        ? "grow:" + grownRealCount
+        : activeNearby > 0
+        ? "near:" + activeNearby
+        : "ready:" + suffix;
+      if (sig === lastHudSig) return;
+      lastHudSig = sig;
+
       if (userPaused) {
         statusEl.classList.add("is-paused");
         statusEl.innerHTML =
           '<span class="hud-dot" aria-hidden="true"></span>' +
-          "<span>ABILITY 图谱 · <strong>" + TOTAL_REAL_NODES + "</strong> 节点定义（已暂停）</span>";
+          "<span>Ability 节点图谱 · <strong>" +
+          TOTAL_REAL_NODES +
+          "</strong> 节点定义（已暂停）</span>";
         return;
       }
       statusEl.classList.remove("is-paused");
-      if (activeNearby > 0) {
+      if (growth < 0.99 && !isReducedMotion()) {
         statusEl.innerHTML =
           '<span class="hud-dot" aria-hidden="true"></span>' +
-          "<span>ABILITY 图谱 · <strong>" +
+          "<span>Ability 图谱生长中 · <strong>" +
+          grownRealCount +
+          "</strong> / " +
           TOTAL_REAL_NODES +
-          "</strong> 节点 · 邻域激活 <strong>" +
+          " 节点定义</span>";
+      } else if (activeNearby > 0) {
+        statusEl.innerHTML =
+          '<span class="hud-dot" aria-hidden="true"></span>' +
+          "<span>Ability 节点图谱 · <strong>" +
+          TOTAL_REAL_NODES +
+          "</strong> 节点 · 邻域点亮 <strong>" +
           activeNearby +
           "</strong></span>";
       } else {
         statusEl.innerHTML =
           '<span class="hud-dot" aria-hidden="true"></span>' +
-          "<span>ABILITY 图谱 · <strong>" + TOTAL_REAL_NODES + "</strong> 节点定义" + suffix + "</span>";
+          "<span>Ability 节点图谱 · <strong>" +
+          TOTAL_REAL_NODES +
+          "</strong> 节点定义（示意）" +
+          suffix +
+          "</span>";
       }
     }
 
@@ -359,8 +489,8 @@
       wave.active = true;
       wave.x = cx;
       wave.y = cy;
-      wave.r = 4;
-      wave.maxR = Math.hypot(width, height) * 0.9;
+      wave.r = 8;
+      wave.maxR = Math.hypot(width, height) * 0.88;
       if (isReducedMotion()) {
         wave.active = false;
         drawFrame(0);
@@ -369,52 +499,104 @@
       }
     }
 
-    var lastActiveReported = -1;
+    function regrowTopology() {
+      if (isReducedMotion()) {
+        growth = 1;
+        drawFrame(0);
+        return;
+      }
+      if (userPaused && pauseBtn) {
+        userPaused = false;
+        pauseBtn.setAttribute("aria-pressed", "false");
+        pauseBtn.textContent = "暂停动效";
+      }
+      growth = 0.04;
+      lockWaveFired = false;
+      triggerWave(coreX, coreY);
+      startLoop();
+    }
+
     function drawFrame(dt) {
       ctx.clearRect(0, 0, width, height);
 
       if (!isReducedMotion() && growth < 1) {
-        growth = Math.min(1, growth + dt * 0.48);
+        growth = Math.min(1, growth + dt * 0.44);
+        if (growth >= 0.99 && !lockWaveFired) {
+          lockWaveFired = true;
+          triggerWave(coreX, coreY);
+        }
       }
 
       if (wave.active) {
-        wave.r += dt * 440;
+        wave.r += dt * 480;
         if (wave.r > wave.maxR) {
           wave.active = false;
         }
       }
 
+      // Layer 0: Subtle architectural concentric compiler rings & 923 drafting watermark
+      var ringBase = Math.min(width, height) * (isDesktopSplit ? 0.22 : 0.28);
+      ctx.save();
+      ctx.strokeStyle = "rgba(30, 77, 107, 0.13)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 6]);
+      [1, 1.85, 2.65].forEach(function (mult, idx) {
+        var rr = ringBase * mult * Math.min(1, growth * 2.2 - idx * 0.25);
+        if (rr > 10) {
+          ctx.beginPath();
+          ctx.arc(coreX, coreY, rr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+      ctx.setLineDash([]);
+
+      // Subtle blueprint numeral registration mark in upper-right corner (clean, no overlapping small text)
+      ctx.fillStyle = "rgba(30, 77, 107, 0.11)";
+      ctx.font = isCompact
+        ? "700 42px ui-monospace, SFMono-Regular, monospace"
+        : "700 66px ui-monospace, SFMono-Regular, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText("923", width - 16, isCompact ? 42 : 64);
+      ctx.textAlign = "left";
+      ctx.restore();
+
       var px = pointer.x;
       var py = pointer.y;
       var pAct = pointer.active;
-      var interactRadius = isCompact ? 92 : 128;
+      var interactRadius = isCompact ? 105 : 148;
       var nearbyCount = 0;
+      var visibleNodesCount = 0;
 
-      // Update node positions with gentle breathing & pointer magnetic reaction
+      // Update node positions: subtle breathing + magnetic pull toward focus orbit
       for (var i = 0; i < nodes.length; i++) {
         var nd = nodes[i];
-        var driftX = isReducedMotion() ? 0 : Math.sin(time * nd.speed + nd.phase) * 2.2;
-        var driftY = isReducedMotion() ? 0 : Math.cos(time * nd.speed * 0.85 + nd.phase) * 2.2;
+        if (growth >= nd.birth) visibleNodesCount++;
+
+        var amp = nd.tier <= 1 ? 1.2 : 2.1;
+        var driftX = isReducedMotion() ? 0 : Math.sin(time * nd.speed + nd.phase) * amp;
+        var driftY = isReducedMotion() ? 0 : Math.cos(time * nd.speed * 0.85 + nd.phase) * amp;
         var nx = nd.bx + driftX;
         var ny = nd.by + driftY;
 
-        if (pAct > 0.02) {
-          var dx = nx - px;
-          var dy = ny - py;
+        if (pAct > 0.02 && growth >= nd.birth) {
+          var dx = px - nx;
+          var dy = py - ny;
           var dist = Math.hypot(dx, dy);
-          if (dist < interactRadius && dist > 0.5) {
+          if (dist < interactRadius && dist > 1) {
             nearbyCount++;
-            var push = (1 - dist / interactRadius) * 10 * pAct;
-            nx += (dx / dist) * push;
-            ny += (dy / dist) * push;
+            // Gentle magnetic attraction toward a crisp 26px inspection halo around pointer
+            var idealDist = 26;
+            var factor = (1 - dist / interactRadius) * pAct;
+            var pull = dist > idealDist ? factor * 11 : -factor * 6;
+            nx += (dx / dist) * pull;
+            ny += (dy / dist) * pull;
           }
         }
         nd.x = nx;
         nd.y = ny;
       }
 
-      // Draw edges (grown radially)
-      ctx.lineWidth = 0.85;
+      // Layer 1: Draw edges with crisp radial line-drawing animation & growing tip sparks
       for (var e = 0; e < edges.length; e++) {
         var ed = edges[e];
         if (growth < ed.birth) continue;
@@ -430,33 +612,53 @@
           nearMouse = md < interactRadius;
         }
 
+        var waveEdgeBoost = 0;
+        if (wave.active) {
+          var emd = Math.abs(Math.hypot((na.x + nb.x) * 0.5 - wave.x, (na.y + nb.y) * 0.5 - wave.y) - wave.r);
+          if (emd < 36) waveEdgeBoost = 1 - emd / 36;
+        }
+
         if (nearMouse) {
-          ctx.strokeStyle = "rgba(30, 77, 107, " + (0.42 * pAct + 0.14).toFixed(3) + ")";
-          ctx.lineWidth = 1.25;
-        } else if (ed.trunk) {
-          ctx.strokeStyle = "rgba(30, 77, 107, 0.24)";
+          ctx.strokeStyle = "rgba(19, 53, 74, " + (0.56 * pAct + 0.16).toFixed(3) + ")";
+          ctx.lineWidth = ed.kind === "backbone" ? 2.1 : 1.45;
+        } else if (waveEdgeBoost > 0.15) {
+          ctx.strokeStyle = "rgba(27, 98, 70, " + (0.28 + waveEdgeBoost * 0.52).toFixed(3) + ")";
+          ctx.lineWidth = ed.kind === "backbone" ? 2.1 : 1.3;
+        } else if (ed.kind === "backbone") {
+          ctx.strokeStyle = "rgba(30, 77, 107, 0.46)";
+          ctx.lineWidth = 1.65;
+        } else if (ed.kind === "branch") {
+          ctx.strokeStyle = "rgba(30, 77, 107, 0.27)";
           ctx.lineWidth = 1.05;
         } else {
-          ctx.strokeStyle = "rgba(30, 77, 107, 0.115)";
-          ctx.lineWidth = 0.75;
+          ctx.strokeStyle = "rgba(30, 77, 107, 0.17)";
+          ctx.lineWidth = 0.8;
         }
 
         ctx.beginPath();
         ctx.moveTo(na.x, na.y);
         ctx.lineTo(ex, ey);
         ctx.stroke();
+
+        // Bright leading spark on actively growing branch/backbone edges
+        if (!isReducedMotion() && edgeProg > 0.06 && edgeProg < 0.96 && ed.kind !== "leaf") {
+          ctx.fillStyle = "#1b6246";
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      // Draw interactive reticle connections from pointer to closest nodes
+      // Layer 2: Interactive magnetic reticle & dynamic vector tethers
       if (pAct > 0.08 && !isReducedMotion()) {
-        ctx.strokeStyle = "rgba(27, 98, 70, " + (0.35 * pAct).toFixed(3) + ")";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(27, 98, 70, " + (0.46 * pAct).toFixed(3) + ")";
+        ctx.lineWidth = 1.1;
         var drawnLinks = 0;
-        for (var k = 0; k < nodes.length && drawnLinks < 14; k++) {
+        for (var k = 0; k < nodes.length && drawnLinks < 16; k++) {
           var kn = nodes[k];
           if (growth < kn.birth) continue;
           var kd = Math.hypot(kn.x - px, kn.y - py);
-          if (kd < interactRadius * 0.88) {
+          if (kd < interactRadius * 0.86) {
             ctx.beginPath();
             ctx.moveTo(px, py);
             ctx.lineTo(kn.x, kn.y);
@@ -464,54 +666,85 @@
             drawnLinks++;
           }
         }
-        // Subtle technical crosshair
-        ctx.strokeStyle = "rgba(30, 77, 107, " + (0.45 * pAct).toFixed(3) + ")";
+        // Crisp engineering reticle
+        ctx.strokeStyle = "rgba(19, 53, 74, " + (0.58 * pAct).toFixed(3) + ")";
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.arc(px, py, 16, 0, Math.PI * 2);
+        ctx.arc(px, py, 20, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(px - 26, py);
+        ctx.lineTo(px - 14, py);
+        ctx.moveTo(px + 14, py);
+        ctx.lineTo(px + 26, py);
+        ctx.moveTo(px, py - 26);
+        ctx.lineTo(px, py - 14);
+        ctx.moveTo(px, py + 14);
+        ctx.lineTo(px, py + 26);
         ctx.stroke();
       }
 
-      // Draw compilation wave ring
+      // Layer 3: Compilation wave ring + soft echo ring
       if (wave.active) {
-        var waveAlpha = Math.max(0, 1 - wave.r / wave.maxR) * 0.45;
-        ctx.strokeStyle = "rgba(30, 77, 107, " + waveAlpha.toFixed(3) + ")";
-        ctx.lineWidth = 1.8;
+        var waveAlpha = Math.max(0, 1 - wave.r / wave.maxR) * 0.58;
+        ctx.strokeStyle = "rgba(27, 98, 70, " + waveAlpha.toFixed(3) + ")";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(wave.x, wave.y, wave.r, 0, Math.PI * 2);
         ctx.stroke();
+
+        if (wave.r > 24) {
+          ctx.strokeStyle = "rgba(30, 77, 107, " + (waveAlpha * 0.5).toFixed(3) + ")";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(wave.x, wave.y, wave.r - 22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
 
-      // Draw all nodes
+      // Layer 4: Draw all nodes with clear visual hierarchy (Core -> Hubs -> Mid -> Leaves)
       for (var ni = 0; ni < nodes.length; ni++) {
         var node = nodes[ni];
         if (growth < node.birth) continue;
-        var nScale = Math.min(1, (growth - node.birth) / 0.1);
+        var nScale = Math.min(1, (growth - node.birth) / 0.11);
         var waveBoost = 0;
         if (wave.active) {
           var wd = Math.abs(Math.hypot(node.x - wave.x, node.y - wave.y) - wave.r);
-          if (wd < 32) {
-            waveBoost = 1 - wd / 32;
-          }
+          if (wd < 38) waveBoost = 1 - wd / 38;
         }
         var mouseBoost = 0;
         if (pAct > 0.05) {
           var mdist = Math.hypot(node.x - px, node.y - py);
-          if (mdist < interactRadius) {
-            mouseBoost = (1 - mdist / interactRadius) * pAct;
-          }
+          if (mdist < interactRadius) mouseBoost = (1 - mdist / interactRadius) * pAct;
         }
 
-        var radius = (node.r + waveBoost * 1.8 + mouseBoost * 1.3) * nScale;
-        if (waveBoost > 0.25 || mouseBoost > 0.35) {
-          ctx.fillStyle = node.gate ? "#1b6246" : "#13354a";
-        } else if (node.hub) {
+        var radius = (node.r + waveBoost * 2.1 + mouseBoost * 1.6) * nScale;
+
+        // Architectural halo ring for core & primary hubs
+        if (node.tier <= 1) {
+          ctx.fillStyle = node.tier === 0 ? "rgba(228, 237, 242, 0.92)" : "rgba(251, 250, 247, 0.94)";
+          ctx.strokeStyle = waveBoost > 0.25 ? "#1b6246" : "#1e4d6b";
+          ctx.lineWidth = node.tier === 0 ? 2.1 : 1.6;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, radius + (node.tier === 0 ? 6.5 : 4.2), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        if (waveBoost > 0.22 || mouseBoost > 0.3) {
+          ctx.fillStyle = node.gate || waveBoost > 0.45 ? "#1b6246" : "#13354a";
+        } else if (node.tier === 0) {
+          ctx.fillStyle = "#13354a";
+        } else if (node.tier === 1) {
           ctx.fillStyle = "#1e4d6b";
         } else if (node.gate) {
-          ctx.fillStyle = "rgba(27, 98, 70, 0.78)";
+          ctx.fillStyle = "#1b6246";
         } else if (node.ambient) {
-          ctx.fillStyle = "rgba(30, 77, 107, 0.24)";
+          ctx.fillStyle = "rgba(30, 77, 107, 0.34)";
+        } else if (node.tier === 2) {
+          ctx.fillStyle = "rgba(19, 53, 74, 0.86)";
         } else {
-          ctx.fillStyle = "rgba(30, 77, 107, 0.56)";
+          ctx.fillStyle = "rgba(30, 77, 107, 0.72)";
         }
 
         ctx.beginPath();
@@ -519,26 +752,39 @@
         ctx.fill();
       }
 
-      // Draw travelling compilation signal pulses along trunk highways
-      if (!isReducedMotion() && growth > 0.55) {
+      // Layer 5: Luminous travelling compilation pulses with crisp tails along backbone highways
+      if (!isReducedMotion() && growth > 0.28) {
         for (var si = 0; si < signals.length; si++) {
           var sig = signals[si];
+          if (growth < sig.edge.birth + 0.08) continue;
           sig.t = (sig.t + dt * sig.speed) % 1;
           var sa = nodes[sig.edge.a];
           var sb = nodes[sig.edge.b];
           var sx = sa.x + (sb.x - sa.x) * sig.t;
           var sy = sa.y + (sb.y - sa.y) * sig.t;
-          ctx.fillStyle = "#1b6246";
+          var tailT = Math.max(0, sig.t - 0.14);
+          var tx = sa.x + (sb.x - sa.x) * tailT;
+          var ty = sa.y + (sb.y - sa.y) * tailT;
+
+          ctx.strokeStyle = sig.green ? "rgba(27, 98, 70, 0.55)" : "rgba(19, 53, 74, 0.48)";
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+
+          ctx.fillStyle = sig.green ? "#1b6246" : "#13354a";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.7, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      if (nearbyCount !== lastActiveReported) {
-        lastActiveReported = nearbyCount;
-        updateHud(nearbyCount);
-      }
+      var grownRealCount =
+        growth >= 0.99
+          ? TOTAL_REAL_NODES
+          : Math.min(TOTAL_REAL_NODES, Math.round((visibleNodesCount / Math.max(1, nodes.length)) * TOTAL_REAL_NODES));
+      updateHud(nearbyCount, grownRealCount);
     }
 
     var lastTs = 0;
@@ -568,7 +814,6 @@
       }
     }
 
-    // Pointer & touch listeners on canvas
     function setPointerFromEvent(clientX, clientY) {
       var rect = canvas.getBoundingClientRect();
       var x = clientX - rect.left;
@@ -586,12 +831,13 @@
 
     canvas.addEventListener("pointermove", function (e) {
       setPointerFromEvent(e.clientX, e.clientY);
-      if (isReducedMotion()) drawFrame(0);
+      if (isReducedMotion() || userPaused) drawFrame(0);
     });
 
     canvas.addEventListener("pointerleave", function () {
       if (quickA) quickA(0);
       else pointer.active = 0;
+      if (isReducedMotion() || userPaused) drawFrame(0);
     });
 
     canvas.addEventListener("pointerdown", function (e) {
@@ -604,9 +850,12 @@
 
     if (pulseBtn) {
       pulseBtn.addEventListener("click", function () {
-        var isDesktopSplit = window.innerWidth > 960;
-        triggerWave(isDesktopSplit ? width * 0.72 : width * 0.5, height * 0.5);
+        triggerWave(coreX, coreY);
       });
+    }
+
+    if (regrowBtn) {
+      regrowBtn.addEventListener("click", regrowTopology);
     }
 
     if (pauseBtn) {
@@ -619,12 +868,12 @@
         } else {
           startLoop();
         }
-        updateHud(0);
+        updateHud(0, TOTAL_REAL_NODES);
       });
     }
 
     buildTopology();
-    updateHud(0);
+    updateHud(0, growth >= 0.99 ? TOTAL_REAL_NODES : 48);
     drawFrame(0);
     if (!isReducedMotion()) {
       startLoop();
@@ -664,35 +913,59 @@
   }
 
   /* ==========================================================================
-   * 2. SECTION 01 MINI CHARTS (125+ 知识库 & 50+ 内部零代码 Skill)
+   * 2. SECTION 01 MINI CHARTS (125+ UNIFORM CELL MATRIX & 50+ UNIFORM SKILL MATRIX)
    * ========================================================================== */
   function initMiniCharts() {
-    if (!hasGsap || !hasST || isReducedMotion()) return;
-
     var kbPanel = document.getElementById("mini-kb");
+    var skPanel = document.getElementById("mini-skills");
+
+    function settleMini() {
+      if (kbPanel) {
+        var kbNum = kbPanel.querySelector("[data-count-to]");
+        if (kbNum) kbNum.textContent = "125+";
+      }
+      if (skPanel) {
+        var skNum = skPanel.querySelector("[data-count-to]");
+        if (skNum) skNum.textContent = "50+";
+      }
+    }
+    printSettlers.push(settleMini);
+
+    if (!hasGsap || !hasST || isReducedMotion()) {
+      settleMini();
+      return;
+    }
+
     if (kbPanel) {
-      var kbBars = kbPanel.querySelectorAll(".kb-stack span");
+      var kbCells = kbPanel.querySelectorAll(".kb-matrix i");
       var kbNum = kbPanel.querySelector("[data-count-to]");
       var kbObj = { v: 0 };
-      var kbTl = window.gsap.timeline({
-        scrollTrigger: { trigger: kbPanel, start: "top 86%", once: true }
-      });
-      kbTl.from(kbBars, {
-        scaleY: 0,
-        opacity: 0.2,
-        duration: 0.55,
-        stagger: 0.04,
-        ease: "power2.out"
+      var kbTl = registerTimeline(
+        window.gsap.timeline({
+          scrollTrigger: { trigger: kbPanel, start: "top 88%", once: true }
+        })
+      );
+      kbTl.from(kbCells, {
+        scale: 0.35,
+        opacity: 0.12,
+        duration: 0.34,
+        stagger: { amount: 0.56, from: "start" },
+        ease: EASE_OUT,
+        clearProps: "transform,opacity"
       });
       if (kbNum) {
         kbTl.to(
           kbObj,
           {
             v: 125,
-            duration: 0.8,
-            ease: "power2.out",
+            duration: 0.72,
+            ease: EASE_OUT,
             onUpdate: function () {
               kbNum.textContent = Math.round(kbObj.v) + "+";
+            },
+            onComplete: function () {
+              kbNum.textContent = "125+";
+              pulseKpi(kbNum);
             }
           },
           0
@@ -700,30 +973,36 @@
       }
     }
 
-    var skPanel = document.getElementById("mini-skills");
     if (skPanel) {
       var tiles = skPanel.querySelectorAll(".skill-tiles i");
       var skNum = skPanel.querySelector("[data-count-to]");
       var skObj = { v: 0 };
-      var skTl = window.gsap.timeline({
-        scrollTrigger: { trigger: skPanel, start: "top 86%", once: true }
-      });
+      var skTl = registerTimeline(
+        window.gsap.timeline({
+          scrollTrigger: { trigger: skPanel, start: "top 88%", once: true }
+        })
+      );
       skTl.from(tiles, {
-        scale: 0.25,
-        opacity: 0,
-        duration: 0.36,
-        stagger: { amount: 0.55, from: "start" },
-        ease: "power2.out"
+        scale: 0.35,
+        opacity: 0.12,
+        duration: 0.34,
+        stagger: { amount: 0.52, from: "start" },
+        ease: EASE_OUT,
+        clearProps: "transform,opacity"
       });
       if (skNum) {
         skTl.to(
           skObj,
           {
             v: 50,
-            duration: 0.75,
-            ease: "power2.out",
+            duration: 0.72,
+            ease: EASE_OUT,
             onUpdate: function () {
               skNum.textContent = Math.round(skObj.v) + "+";
+            },
+            onComplete: function () {
+              skNum.textContent = "50+";
+              pulseKpi(skNum);
             }
           },
           0
@@ -742,16 +1021,35 @@
     var beam = card.querySelector(".diff-scan-beam");
     var stepBtns = Array.prototype.slice.call(card.querySelectorAll("[data-eval-step]"));
     var replayBtn = document.getElementById("eval-replay-btn");
+    var bannerEl = document.getElementById("eval-phase-banner");
+    var badgeEl = document.getElementById("eval-phase-badge");
     var statusEl = document.getElementById("eval-status-text");
     var defectEl = document.getElementById("eval-defect-count");
+    var kpiBox = document.getElementById("eval-kpi-box");
     var rebuiltLines = card.querySelectorAll(".code-line.is-rebuilt");
     var chips = card.querySelectorAll(".diff-chip");
 
-    var messages = [
-      "第 1 步（示意）：锁定目标逻辑基线，准备隐藏待评测代码段。",
-      "第 2 步（示意）：删除关键实现行并留空，避免模型照抄原实现。",
-      "第 3 步（示意）：独立重建被删除逻辑，生成待比对实现。",
-      "第 4 步（示意）：逐行比对定位边界差异，沉淀至知识库并纳入仓库自动巡检。"
+    var stepsMeta = [
+      {
+        badge: "阶段 1 / 4 · 锁定基线",
+        desc: "锁定原逻辑基线，准备隐藏第 03–05 行核心实现（抽象伪代码示意）。",
+        tone: ""
+      },
+      {
+        badge: "阶段 2 / 4 · 删空留白",
+        desc: "删空目标代码段，避免模型照抄原实现，要求根据上下文独立重建。",
+        tone: ""
+      },
+      {
+        badge: "阶段 3 / 4 · 独立重建",
+        desc: "模型独立重建第 03–05 行代码，准备与左侧原逻辑基线逐行比对。",
+        tone: ""
+      },
+      {
+        badge: "阶段 4 / 4 · 逐行比对完成",
+        desc: "第 04 行捕获「漏掉空值重置分支」差异，沉淀至 125+ 知识库并纳入仓库自动巡检。",
+        tone: "is-alert"
+      }
     ];
 
     var activeTl = null;
@@ -765,7 +1063,14 @@
         btn.classList.toggle("is-active", on);
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      if (statusEl) statusEl.textContent = messages[idx] || messages[3];
+      var meta = stepsMeta[idx] || stepsMeta[3];
+      if (badgeEl) badgeEl.textContent = meta.badge;
+      if (statusEl) statusEl.textContent = meta.desc;
+      if (bannerEl) {
+        bannerEl.classList.remove("is-alert", "is-pass");
+        if (meta.tone) bannerEl.classList.add(meta.tone);
+      }
+      if (kpiBox) kpiBox.classList.toggle("is-settled", idx === 3);
     }
 
     function playSequence() {
@@ -785,7 +1090,7 @@
           setStep(0);
           window.gsap.set(beam, { opacity: 0, y: -28 });
         })
-        .to({}, { duration: 0.45 })
+        .to({}, { duration: 0.48 })
         .call(function () {
           setStep(1);
         })
@@ -796,34 +1101,39 @@
         .fromTo(
           rebuiltLines,
           { x: -10, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.34, stagger: 0.14, ease: "power2.out" }
+          { x: 0, opacity: 1, duration: 0.34, stagger: 0.14, ease: EASE_OUT }
         )
+        .to({}, { duration: 0.25 })
         .call(function () {
           setStep(3);
         })
         .fromTo(
           beam,
           { opacity: 0.95, y: -20 },
-          { opacity: 0.95, y: wrapHeight + 10, duration: 0.85, ease: "power1.inOut" }
+          { opacity: 0.95, y: wrapHeight + 10, duration: 0.85, ease: EASE_SCAN }
         )
         .to(beam, { opacity: 0, duration: 0.18 })
         .fromTo(
           chips,
           { scale: 0.85, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.24, stagger: 0.06, ease: "power2.out" },
+          { scale: 1, opacity: 1, duration: 0.24, stagger: 0.06, ease: EASE_OUT },
           "-=0.82"
         )
         .to(
           counter,
           {
             v: 158,
-            duration: 0.75,
-            ease: "power2.out",
+            duration: 0.72,
+            ease: EASE_OUT,
             onUpdate: function () {
               if (defectEl) defectEl.textContent = String(Math.round(counter.v));
+            },
+            onComplete: function () {
+              if (defectEl) defectEl.textContent = "158";
+              pulseKpi(kpiBox);
             }
           },
-          "-=0.75"
+          "-=0.72"
         );
     }
 
@@ -857,6 +1167,11 @@
 
     printSettlers.push(function () {
       if (activeTl) activeTl.kill();
+      if (hasGsap) {
+        window.gsap.set(beam, { opacity: 0 });
+        window.gsap.set(rebuiltLines, { clearProps: "transform,opacity" });
+        window.gsap.set(chips, { clearProps: "transform,opacity" });
+      }
       setStep(3);
       if (defectEl) defectEl.textContent = "158";
     });
@@ -879,11 +1194,13 @@
     var checkedEl = document.getElementById("matrix-checked-val");
     var passedEl = document.getElementById("matrix-passed-val");
     var fpEl = document.getElementById("matrix-fp-val");
+    var passKpi = document.getElementById("matrix-pass-kpi");
+    var zeroKpi = document.getElementById("matrix-zero-kpi");
     var inspectEl = document.getElementById("matrix-inspect-readout");
     var replayBtn = document.getElementById("matrix-replay-btn");
 
-    var layout = { w: 800, h: 224, cols: 37, rows: 18, cell: 12, gap: 4, ox: 0, oy: 0 };
-    var scanProgress = 1; // 0..1 (1 = all 653 checked)
+    var layout = { w: 800, h: 224, cols: 44, rows: 15, cell: 12, gap: 4, ox: 0, oy: 0 };
+    var scanProgress = 1;
     var hoveredIdx = -1;
     var scanning = false;
     var inView = true;
@@ -894,26 +1211,39 @@
       var dims = setCanvasDPR(canvas, ctx);
       var w = dims.w;
       var h = dims.h;
-      // Solve exact cols x rows >= 653 that fills the horizontal drafting frame crisply
-      var aspect = w / Math.max(120, h);
-      var cols = Math.max(18, Math.min(54, Math.round(Math.sqrt(TOTAL_GRAPHS * aspect))));
-      var rows = Math.ceil(TOTAL_GRAPHS / cols);
-      var padX = 10;
-      var padY = 10;
-      var availW = Math.max(100, w - padX * 2);
+      var padX = 12;
+      var padY = 12;
+      var availW = Math.max(120, w - padX * 2);
       var availH = Math.max(80, h - padY * 2);
-      var pitch = Math.min(availW / cols, availH / rows);
-      var gap = Math.max(2, Math.floor(pitch * 0.24));
-      var cell = Math.max(4, Math.floor(pitch - gap));
-      var totalW = cols * (cell + gap) - gap;
-      var totalH = rows * (cell + gap) - gap;
+
+      // Search cols for maximum crisp cell size & clean horizontal fill
+      var best = { score: -1, cols: 37, rows: 18, cell: 8, gap: 2 };
+      var minCols = w < 440 ? 18 : 30;
+      var maxCols = w < 440 ? 34 : 58;
+      for (var c = minCols; c <= maxCols; c++) {
+        var r = Math.ceil(TOTAL_GRAPHS / c);
+        var pitch = Math.min(availW / c, availH / r);
+        var gap = Math.max(2, Math.floor(pitch * 0.22));
+        var cell = Math.floor(pitch - gap);
+        if (cell < 4) continue;
+        var fillW = (c * (cell + gap) - gap) / availW;
+        var fillH = (r * (cell + gap) - gap) / availH;
+        // Favor large readable cells that fill horizontal width cleanly
+        var score = cell * 1.4 + fillW * 10 + fillH * 4;
+        if (score > best.score) {
+          best = { score: score, cols: c, rows: r, cell: cell, gap: gap };
+        }
+      }
+
+      var totalW = best.cols * (best.cell + best.gap) - best.gap;
+      var totalH = best.rows * (best.cell + best.gap) - best.gap;
       layout = {
         w: w,
         h: h,
-        cols: cols,
-        rows: rows,
-        cell: cell,
-        gap: gap,
+        cols: best.cols,
+        rows: best.rows,
+        cell: best.cell,
+        gap: best.gap,
         ox: Math.floor((w - totalW) * 0.5),
         oy: Math.floor((h - totalH) * 0.5)
       };
@@ -932,8 +1262,7 @@
         var x = layout.ox + c * pitch;
         var y = layout.oy + r * pitch;
 
-        // Sweep column-by-column so the vertical laser beam visually touches every column
-        var colPos = c + r / layout.rows * 0.35;
+        var colPos = c + (r / layout.rows) * 0.35;
         var passed = scanProgress >= 1 ? true : colPos <= scanColFloat;
         var atLaser = scanning && Math.abs(c - scanColFloat) < 1.35;
 
@@ -942,7 +1271,6 @@
         } else if (atLaser) {
           ctx.fillStyle = "#1e4d6b";
         } else if (passed) {
-          // Subtle checkerboard variation for tactile drafting-print crispness
           ctx.fillStyle = (r + c) % 2 === 0 ? "#1b6246" : "#247454";
         } else {
           ctx.fillStyle = "#d4d0c5";
@@ -957,21 +1285,31 @@
         }
       }
 
-      // Draw crisp blueprint laser scanline while scanning
+      // Draw blueprint laser scanline + live inspection tag while scanning
       if (scanning && scanProgress > 0 && scanProgress < 1) {
         var lx = layout.ox + scanProgress * (layout.cols * pitch);
-        var grad = ctx.createLinearGradient(lx - 34, 0, lx + 2, 0);
+        var grad = ctx.createLinearGradient(lx - 38, 0, lx + 2, 0);
         grad.addColorStop(0, "rgba(30, 77, 107, 0)");
-        grad.addColorStop(1, "rgba(30, 77, 107, 0.24)");
+        grad.addColorStop(1, "rgba(30, 77, 107, 0.28)");
         ctx.fillStyle = grad;
-        ctx.fillRect(Math.max(layout.ox, lx - 34), layout.oy - 4, 34, layout.rows * pitch + 8);
+        ctx.fillRect(Math.max(layout.ox, lx - 38), layout.oy - 4, 38, layout.rows * pitch + 8);
 
-        ctx.strokeStyle = "#1e4d6b";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#13354a";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(lx, layout.oy - 6);
         ctx.lineTo(lx, layout.oy + layout.rows * pitch + 4);
         ctx.stroke();
+
+        // Live scanning tag right beside the laser beam
+        var tagText = "静态检查 #" + scannedCount + " / 653";
+        ctx.font = "700 11px ui-monospace, SFMono-Regular, monospace";
+        var tw = ctx.measureText(tagText).width + 12;
+        var tx = lx + 8 + tw < layout.w - 6 ? lx + 8 : Math.max(6, lx - tw - 8);
+        ctx.fillStyle = "#13354a";
+        ctx.fillRect(tx, layout.oy, tw, 20);
+        ctx.fillStyle = "#fbfaf7";
+        ctx.fillText(tagText, tx + 6, layout.oy + 13.5);
       }
 
       if (checkedEl) checkedEl.textContent = scannedCount + " / " + TOTAL_GRAPHS;
@@ -996,6 +1334,8 @@
         scanning = false;
         rafId = null;
         drawMatrix();
+        pulseKpi(passKpi);
+        pulseKpi(zeroKpi);
       }
     }
 
@@ -1019,7 +1359,6 @@
         return;
       }
 
-      // Reset gates & matrix
       gateNodes.forEach(function (g) {
         g.classList.remove("is-active", "is-passed");
       });
@@ -1030,10 +1369,10 @@
 
       gateTl = window.gsap.timeline();
       if (busFill) {
-        gateTl.fromTo(busFill, { scaleX: 0 }, { scaleX: 1, duration: 0.95, ease: "power1.inOut" }, 0);
+        gateTl.fromTo(busFill, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: EASE_SCAN }, 0);
       }
       gateNodes.forEach(function (node, idx) {
-        var at = idx * 0.1;
+        var at = idx * 0.095;
         gateTl.call(
           function () {
             node.classList.add("is-active");
@@ -1048,7 +1387,7 @@
             if (gatesReadout) gatesReadout.textContent = idx + 1 + " / 9 通过";
           },
           null,
-          at + 0.08
+          at + 0.075
         );
       });
 
@@ -1162,41 +1501,103 @@
   }
 
   /* ==========================================================================
-   * 5. SHOWCASE 2: GROKKO AGENT BOARD & BOARD KEEPER CASCADE
+   * 5. SHOWCASE 2: GROKKO AGENT BOARD & BOARD KEEPER (DESKTOP + VERTICAL MOBILE SVG)
    * ========================================================================== */
   function initGrokkoBoard() {
     var card = document.getElementById("grokko-board");
-    var svg = document.getElementById("grokko-svg");
-    if (!card || !svg) return;
+    var desktopSvg = document.getElementById("grokko-svg");
+    var mobileSvg = document.getElementById("grokko-svg-mobile");
+    if (!card || (!desktopSvg && !mobileSvg)) return;
 
-    var packet = document.getElementById("gk-packet");
-    var packetCore = packet ? packet.querySelector(".gk-packet-core") : null;
-    var packetHalo = packet ? packet.querySelector(".gk-packet-halo") : null;
+    var packetD = document.getElementById("gk-packet");
+    var packetM = document.getElementById("gk-packet-m");
+    var bannerEl = document.getElementById("grokko-phase-banner");
+    var badgeEl = document.getElementById("grokko-phase-badge");
     var statusEl = document.getElementById("grokko-status-text");
     var countEl = document.getElementById("grokko-task-count");
+    var kpiBox = document.getElementById("grokko-kpi-box");
     var modeBtns = Array.prototype.slice.call(card.querySelectorAll("[data-grokko-mode]"));
 
-    var nodes = {};
-    svg.querySelectorAll("[data-gk-node]").forEach(function (el) {
-      nodes[el.getAttribute("data-gk-node")] = el;
-    });
+    // Clean top-right port coordinates for every node (packet never covers Chinese text!)
+    var desktopPorts = {
+      chat: [186, 56],
+      session: [412, 56],
+      board: [956, 56],
+      l1: [330, 180],
+      l2: [628, 180],
+      l3: [956, 180],
+      p1: [234, 306],
+      p2: [486, 306],
+      p3: [738, 306],
+      p4: [956, 306]
+    };
 
+    var mobilePorts = {
+      chat: [142, 48],
+      session: [316, 48],
+      board: [314, 134],
+      l1: [284, 238],
+      l2: [284, 316],
+      l3: [284, 394],
+      p1: [144, 500],
+      p2: [314, 500],
+      p3: [144, 588],
+      p4: [314, 588]
+    };
+
+    var allNodeGroups = Array.prototype.slice.call(card.querySelectorAll("[data-gk-node]"));
+    var allPaths = Array.prototype.slice.call(card.querySelectorAll("[data-gk-path]"));
     var tl = null;
 
-    function clearNodeStates() {
-      Object.keys(nodes).forEach(function (k) {
-        nodes[k].classList.remove("is-lit", "is-fault", "is-recovered");
+    function clearVisualStates() {
+      allNodeGroups.forEach(function (el) {
+        el.classList.remove("is-lit", "is-fault", "is-recovered");
+      });
+      allPaths.forEach(function (p) {
+        p.classList.remove("is-active", "is-fault-path", "is-pass-path");
       });
     }
 
-    function markNode(name, cls) {
-      clearNodeStates();
-      if (nodes[name]) nodes[name].classList.add(cls);
+    function markNodeAndPath(nodeKey, nodeCls, pathKey, pathCls) {
+      clearVisualStates();
+      if (nodeKey) {
+        allNodeGroups.forEach(function (el) {
+          if (el.getAttribute("data-gk-node") === nodeKey) el.classList.add(nodeCls || "is-lit");
+        });
+      }
+      if (pathKey) {
+        allPaths.forEach(function (p) {
+          if (p.getAttribute("data-gk-path") === pathKey) p.classList.add(pathCls || "is-active");
+        });
+      }
     }
 
-    function setPacketColor(hex, halo) {
-      if (packetCore) packetCore.setAttribute("fill", hex);
-      if (packetHalo) packetHalo.setAttribute("fill", halo);
+    function setPacketAppearance(hex, halo) {
+      [packetD, packetM].forEach(function (pkt) {
+        if (!pkt) return;
+        var core = pkt.querySelector(".gk-packet-core");
+        var h = pkt.querySelector(".gk-packet-halo");
+        if (core) core.setAttribute("fill", hex);
+        if (h) h.setAttribute("fill", halo);
+      });
+    }
+
+    function setPacketAt(key) {
+      if (packetD && desktopPorts[key]) {
+        packetD.setAttribute("transform", "translate(" + desktopPorts[key][0] + ", " + desktopPorts[key][1] + ")");
+      }
+      if (packetM && mobilePorts[key]) {
+        packetM.setAttribute("transform", "translate(" + mobilePorts[key][0] + ", " + mobilePorts[key][1] + ")");
+      }
+    }
+
+    function setBanner(badge, desc, tone) {
+      if (badgeEl) badgeEl.textContent = badge;
+      if (statusEl) statusEl.textContent = desc;
+      if (bannerEl) {
+        bannerEl.classList.remove("is-alert", "is-pass");
+        if (tone) bannerEl.classList.add(tone);
+      }
     }
 
     function setModeUI(mode) {
@@ -1210,68 +1611,212 @@
     function playMode(mode) {
       setModeUI(mode);
       if (tl) tl.kill();
+      if (kpiBox) kpiBox.classList.remove("is-settled");
 
-      if (!hasGsap || isReducedMotion() || !packet) {
-        clearNodeStates();
+      if (!hasGsap || isReducedMotion()) {
+        clearVisualStates();
         if (mode === "l1") {
-          markNode("l1", "is-recovered");
-          if (statusEl) statusEl.textContent = "L1 原会话续推：轻量中断由 Board Keeper 直接在原会话续跑。";
+          markNodeAndPath("l1", "is-recovered", "fault", "is-pass-path");
+          setPacketAt("l1");
+          setBanner("L1 · 原会话续推", "轻量中断由 Board Keeper 直接在原会话续跑恢复。", "is-pass");
         } else if (mode === "l2") {
-          markNode("l2", "is-recovered");
-          if (statusEl) statusEl.textContent = "L2 结构化交接换会话：从 Agent Board 拉取持久化状态，换新会话无缝续跑。";
+          markNodeAndPath("l2", "is-recovered", "handoff", "is-pass-path");
+          setPacketAt("l2");
+          setBanner("L2 · 结构化交接换会话", "从 Agent Board 拉取持久化状态，换新会话无缝续跑。", "is-pass");
         } else if (mode === "l3") {
-          markNode("l3", "is-recovered");
-          if (statusEl) statusEl.textContent = "L3 模型动态升级：连续受阻时触发最后一级模型升级，恢复后进入交付流水线。";
+          markNodeAndPath("l3", "is-recovered", "l2-l3", "is-pass-path");
+          setPacketAt("l3");
+          setBanner("L3 · 模型动态升级", "连续受阻时升级模型接力，突破阻塞后进入交付流水线。", "is-pass");
         } else {
-          markNode("p4", "is-recovered");
-          if (statusEl) {
-            statusEl.textContent =
-              "话题状态持久化在 Agent Board，中断后按 L1 原会话续推 → L2 结构化交接换会话 → L3 模型动态升级恢复并完成交付。";
-          }
+          markNodeAndPath("p4", "is-recovered", "p3-p4", "is-pass-path");
+          setPacketAt("p4");
+          setBanner("交付闭环 · 230+ 任务", "话题状态持久化在 Agent Board，三级自愈后自动交付 230+ 任务。", "is-pass");
         }
+        if (countEl) countEl.textContent = "230+";
         return;
       }
 
       tl = window.gsap.timeline();
 
-      function moveTo(x, y, dur, note, nodeKey, cls, colorHex, haloRgba) {
+      function stepTo(key, dur, badge, desc, nodeCls, pathKey, pathCls, tone, colorHex, haloRgba) {
         tl.call(function () {
-          if (note && statusEl) statusEl.textContent = note;
-          if (nodeKey) markNode(nodeKey, cls || "is-lit");
-          if (colorHex) setPacketColor(colorHex, haloRgba);
+          setBanner(badge, desc, tone);
+          markNodeAndPath(key, nodeCls || "is-lit", pathKey, pathCls || "is-active");
+          if (colorHex) setPacketAppearance(colorHex, haloRgba);
         });
-        tl.to(packet, {
-          attr: { transform: "translate(" + x + ", " + y + ")" },
-          duration: dur,
-          ease: "power2.inOut"
-        });
+        var dp = desktopPorts[key];
+        var mp = mobilePorts[key];
+        if (packetD && dp) {
+          tl.to(
+            packetD,
+            {
+              attr: { transform: "translate(" + dp[0] + ", " + dp[1] + ")" },
+              duration: dur,
+              ease: EASE_SCAN
+            },
+            "step_" + key + "_" + tl.duration().toFixed(2)
+          );
+        }
+        if (packetM && mp) {
+          tl.to(
+            packetM,
+            {
+              attr: { transform: "translate(" + mp[0] + ", " + mp[1] + ")" },
+              duration: dur,
+              ease: EASE_SCAN
+            },
+            "<"
+          );
+        }
       }
 
-      // Start at chat entry -> stateless session -> Agent Board
-      tl.set(packet, { attr: { transform: "translate(114, 70)" } });
-      moveTo(114, 70, 0.25, "日常聊天入口下发任务，进入无状态会话。", "chat", "is-lit", "#1e4d6b", "rgba(30,77,107,0.2)");
-      moveTo(336, 70, 0.45, "无状态会话承接执行，话题状态同步写入 Agent Board。", "session", "is-lit");
-      moveTo(720, 70, 0.55, "Agent Board 持久化话题状态，黑板路由隔离并发任务。", "board", "is-lit");
-      // Return to session & trigger interrupt
-      moveTo(336, 70, 0.42, "检测到会话中断：Board Keeper 接管确定性自愈。", "session", "is-fault", "#9e321f", "rgba(158,50,31,0.22)");
+      setPacketAt("chat");
+      stepTo(
+        "chat",
+        0.24,
+        "步骤 1 · 日常聊天入口",
+        "任务从日常聊天低门槛进入，派发给无状态会话。",
+        "is-lit",
+        "entry",
+        "is-active",
+        "",
+        "#1e4d6b",
+        "rgba(30,77,107,0.22)"
+      );
+      stepTo(
+        "session",
+        0.42,
+        "步骤 2 · 无状态会话",
+        "无状态会话承接执行，话题状态同步外置到 Agent Board。",
+        "is-lit",
+        "entry",
+        "is-active",
+        ""
+      );
+      stepTo(
+        "board",
+        0.52,
+        "步骤 3 · Agent Board 黑板",
+        "持久化黑板路由隔离并发话题，避免多任务串味或失忆。",
+        "is-lit",
+        "board",
+        "is-active",
+        ""
+      );
+      stepTo(
+        "session",
+        0.4,
+        "检测到中断 · Board Keeper 接管",
+        "会话中断触发确定性自愈机制，进入三级级联恢复流程。",
+        "is-fault",
+        "fault",
+        "is-fault-path",
+        "is-alert",
+        "#9e321f",
+        "rgba(158,50,31,0.24)"
+      );
 
       if (mode === "l1") {
-        moveTo(186, 198, 0.45, "L1 原会话续推：确定性中断在原会话内直接续跑恢复。", "l1", "is-recovered", "#1b6246", "rgba(27,98,70,0.22)");
+        stepTo(
+          "l1",
+          0.46,
+          "自愈 L1 · 原会话续推",
+          "第一级恢复成功：轻量中断直接在原会话内续跑。",
+          "is-recovered",
+          "fault",
+          "is-pass-path",
+          "is-pass",
+          "#1b6246",
+          "rgba(27,98,70,0.24)"
+        );
       } else if (mode === "l2") {
-        moveTo(186, 198, 0.35, "L1 续推未完全恢复，进入第二级。", "l1", "is-fault", "#9e321f", "rgba(158,50,31,0.22)");
-        moveTo(508, 198, 0.52, "L2 结构化交接换会话：依托 Agent Board 持久化状态换新会话接管。", "l2", "is-recovered", "#1b6246", "rgba(27,98,70,0.22)");
+        stepTo(
+          "l1",
+          0.34,
+          "自愈 L1 未完全恢复",
+          "原会话续推受限，自动升级至第二级结构化交接。",
+          "is-fault",
+          "fault",
+          "is-fault-path",
+          "is-alert",
+          "#9e321f",
+          "rgba(158,50,31,0.24)"
+        );
+        stepTo(
+          "l2",
+          0.5,
+          "自愈 L2 · 结构化交接换会话",
+          "从 Agent Board 读取持久化状态，换新会话无缝接管。",
+          "is-recovered",
+          "handoff",
+          "is-pass-path",
+          "is-pass",
+          "#1b6246",
+          "rgba(27,98,70,0.24)"
+        );
       } else {
-        // auto or l3: full 3-tier cascade
-        moveTo(186, 198, 0.42, "第 1 级 · 原会话续推：尝试在原会话内直接恢复。", "l1", "is-lit", "#1e4d6b", "rgba(30,77,107,0.2)");
-        moveTo(508, 198, 0.48, "第 2 级 · 结构化交接换会话：从 Agent Board 读取状态切换新会话。", "l2", "is-lit");
-        moveTo(825, 198, 0.48, "第 3 级 · 模型动态升级：级联升级模型接力，突破复杂阻塞。", "l3", "is-recovered", "#1b6246", "rgba(27,98,70,0.22)");
+        stepTo(
+          "l1",
+          0.42,
+          "自愈 L1 · 原会话续推",
+          "第一级：尝试在原会话内直接续推恢复。",
+          "is-lit",
+          "fault",
+          "is-fault-path",
+          "is-alert",
+          "#1e4d6b",
+          "rgba(30,77,107,0.22)"
+        );
+        stepTo(
+          "l2",
+          0.46,
+          "自愈 L2 · 结构化交接换会话",
+          "第二级：从 Agent Board 拉取话题状态切换新会话。",
+          "is-lit",
+          "handoff",
+          "is-active",
+          ""
+        );
+        stepTo(
+          "l3",
+          0.46,
+          "自愈 L3 · 模型动态升级",
+          "第三级：连续受阻时升级模型接力，恢复执行并转入交付流水线。",
+          "is-recovered",
+          "l2-l3",
+          "is-pass-path",
+          "is-pass",
+          "#1b6246",
+          "rgba(27,98,70,0.24)"
+        );
       }
 
-      // Delivery pipeline
-      moveTo(138, 316, 0.48, "恢复后进入交付流水线：1 问题定位（同步检索三层记忆与 Reflexion 易错点）。", "p1", "is-lit", "#1e4d6b", "rgba(30,77,107,0.2)");
-      moveTo(391, 316, 0.38, "交付流水线：2 代码实现。", "p2", "is-lit");
-      moveTo(643, 316, 0.38, "交付流水线：3 实机验证。", "p3", "is-lit");
-      moveTo(879, 316, 0.42, "交付流水线：4 代码审查通过，闭环自动交付（累计 230+ 任务）。", "p4", "is-recovered", "#1b6246", "rgba(27,98,70,0.22)");
+      stepTo(
+        "p1",
+        0.46,
+        "交付流水线 1 / 4 · 问题定位",
+        "同步检索三层隔离记忆与 Reflexion 易错点，定位根因。",
+        "is-lit",
+        "recover",
+        "is-pass-path",
+        "",
+        "#1e4d6b",
+        "rgba(30,77,107,0.22)"
+      );
+      stepTo("p2", 0.36, "交付流水线 2 / 4 · 代码实现", "按约束与历史经验完成代码改动。", "is-lit", "p1-p2", "is-active", "");
+      stepTo("p3", 0.36, "交付流水线 3 / 4 · 实机验证", "自动接入实机回归验证运行行为。", "is-lit", "p2-p3", "is-active", "");
+      stepTo(
+        "p4",
+        0.42,
+        "交付完成 · 累计 230+ 任务",
+        "代码审查通过，闭环自动交付（累计自动交付 230+ 任务）。",
+        "is-recovered",
+        "p3-p4",
+        "is-pass-path",
+        "is-pass",
+        "#1b6246",
+        "rgba(27,98,70,0.24)"
+      );
 
       if (countEl) {
         var cObj = { v: 214 };
@@ -1279,13 +1824,18 @@
           cObj,
           {
             v: 230,
-            duration: 0.55,
-            ease: "power2.out",
+            duration: 0.52,
+            ease: EASE_OUT,
             onUpdate: function () {
               countEl.textContent = Math.round(cObj.v) + "+";
+            },
+            onComplete: function () {
+              countEl.textContent = "230+";
+              if (kpiBox) kpiBox.classList.add("is-settled");
+              pulseKpi(kpiBox);
             }
           },
-          "-=0.5"
+          "-=0.45"
         );
       }
     }
@@ -1309,8 +1859,13 @@
 
     printSettlers.push(function () {
       if (tl) tl.kill();
-      clearNodeStates();
-      if (packet) packet.setAttribute("transform", "translate(882, 304)");
+      clearVisualStates();
+      setPacketAt("p4");
+      setBanner(
+        "三级自愈闭环 · 230+ 任务",
+        "话题状态持久化在 Agent Board，中断后按 L1 原会话续推 → L2 结构化交接换会话 → L3 模型动态升级恢复并完成交付。",
+        ""
+      );
       if (countEl) countEl.textContent = "230+";
     });
   }
@@ -1341,7 +1896,6 @@
     var currentView = "bars";
     var selectedToolName = "eval-coding-capability-share";
 
-    // Parse authoritative data from DOM
     var toolsData = allItems.map(function (li) {
       var descEl = li.querySelector(".tool-desc p");
       return {
@@ -1378,7 +1932,7 @@
       });
     }
 
-    function animateBars() {
+    function animateBars(withTotalRoll) {
       var visibleBars = [];
       allItems.forEach(function (li) {
         if (li.hidden) return;
@@ -1398,18 +1952,42 @@
       var els = visibleBars.map(function (b) { return b.el; });
       var ratios = visibleBars.map(function (b) { return b.ratio; });
       window.gsap.killTweensOf(els);
-      window.gsap.timeline().fromTo(
+
+      var tl = window.gsap.timeline();
+      tl.fromTo(
         els,
         { scaleX: 0 },
         {
           scaleX: function (idx) {
             return ratios[idx];
           },
-          duration: 0.52,
-          stagger: 0.032,
-          ease: "power3.out"
+          duration: 0.54,
+          stagger: 0.034,
+          ease: EASE_OUT
         }
       );
+
+      var totalNumEl = document.getElementById("tools-total-num");
+      var totalChipEl = document.getElementById("tools-total-chip");
+      if (withTotalRoll && totalNumEl) {
+        var sumObj = { v: 0 };
+        tl.to(
+          sumObj,
+          {
+            v: 7318,
+            duration: 0.72,
+            ease: EASE_OUT,
+            onUpdate: function () {
+              totalNumEl.textContent = Math.round(sumObj.v).toLocaleString("en-US");
+            },
+            onComplete: function () {
+              totalNumEl.textContent = "7,318";
+              pulseKpi(totalChipEl);
+            }
+          },
+          0
+        );
+      }
     }
 
     function updateInspector(tool) {
@@ -1439,10 +2017,10 @@
       });
       if (!filtered.length) return;
 
-      // Ensure selected tool is within filtered set
-      var activeTool = filtered.find(function (t) {
-        return t.name === selectedToolName;
-      }) || filtered[0];
+      var activeTool =
+        filtered.find(function (t) {
+          return t.name === selectedToolName;
+        }) || filtered[0];
 
       var W = 920;
       var H = 440;
@@ -1453,7 +2031,6 @@
         })
       );
 
-      // Compute mathematically proportional radii (area proportional to downloads, with legible floor for low-download items)
       var maxR = filtered.length <= 3 ? 96 : 74;
       var minR = 16;
 
@@ -1461,7 +2038,6 @@
         var propR = Math.sqrt(t.downloads / maxDl) * maxR;
         var r = Math.max(minR, propR);
         var isMinor = currentFilter === "all" && t.tier === "minor";
-        // Seed major bubbles in central/left zone, minor 6 quietly in right satellite zone
         var cx = isMinor ? W * 0.80 + (i % 2) * 44 : W * 0.36 + Math.cos(i * 1.15) * 140;
         var cy = isMinor ? H * 0.24 + (i % 6) * 52 : H * 0.50 + Math.sin(i * 1.15) * 95;
         if (filtered.length <= 2) {
@@ -1471,7 +2047,6 @@
         return { tool: t, r: r, x: cx, y: cy, minor: isMinor };
       });
 
-      // Deterministic iterative relaxation to guarantee zero overlaps
       for (var iter = 0; iter < 140; iter++) {
         for (var i = 0; i < packed.length; i++) {
           var a = packed[i];
@@ -1497,7 +2072,6 @@
             }
           }
 
-          // Keep strictly inside canvas margins
           a.x = Math.max(a.r + 14, Math.min(W - a.r - 14, a.x));
           a.y = Math.max(a.r + 14, Math.min(H - a.r - 14, a.y));
         }
@@ -1506,7 +2080,6 @@
       var svgNS = "http://www.w3.org/2000/svg";
       bubbleSvg.innerHTML = "";
 
-      // Subtle drafting guide lines
       var bg = document.createElementNS(svgNS, "rect");
       bg.setAttribute("width", String(W));
       bg.setAttribute("height", String(H));
@@ -1565,7 +2138,6 @@
         if (p.minor) circle.setAttribute("opacity", "0.78");
         g.appendChild(circle);
 
-        // Numeric count label inside bubble
         var numTxt = document.createElementNS(svgNS, "text");
         numTxt.setAttribute("x", p.x.toFixed(1));
         numTxt.setAttribute("y", (p.r >= 44 ? p.y - 8 : p.r >= 34 ? p.y - 4 : p.y + 4).toFixed(1));
@@ -1576,7 +2148,6 @@
         numTxt.textContent = t.label;
         g.appendChild(numTxt);
 
-        // Clean 1- or 2-line name label inside large bubbles
         if (p.r >= 42) {
           var parts = t.name.split("-");
           var line1 = t.name;
@@ -1628,7 +2199,7 @@
         window.gsap.fromTo(
           groups,
           { opacity: 0, scale: 0.72, transformOrigin: "center center" },
-          { opacity: 1, scale: 1, duration: 0.45, stagger: 0.03, ease: "power2.out" }
+          { opacity: 1, scale: 1, duration: 0.45, stagger: 0.03, ease: EASE_OUT }
         );
       }
     }
@@ -1641,15 +2212,11 @@
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       });
 
-      var primaryVisible = 0;
       var restVisible = 0;
       toolsData.forEach(function (t) {
         var match = filter === "all" || t.type === filter;
         t.el.hidden = !match;
-        if (match) {
-          if (t.tier === "major") primaryVisible++;
-          else restVisible++;
-        }
+        if (match && t.tier !== "major") restVisible++;
       });
 
       if (restDisclosure) {
@@ -1671,11 +2238,11 @@
         summaryBar.innerHTML =
           "<span>当前视图：<strong>" +
           (labelMap[filter] || filter) +
-          '</strong></span><span class="tools-total-chip">15 个作品合计 <strong>7,318</strong> 下载</span>';
+          '</strong></span><span class="tools-total-chip" id="tools-total-chip">15 个作品合计 <strong id="tools-total-num">7,318</strong> 下载</span>';
       }
 
       if (currentView === "bars") {
-        animateBars();
+        animateBars(false);
       } else {
         renderBubbles();
       }
@@ -1697,7 +2264,7 @@
       if (view === "bubbles") {
         renderBubbles();
       } else {
-        animateBars();
+        animateBars(false);
       }
       if (hasST) window.ScrollTrigger.refresh();
     }
@@ -1715,7 +2282,9 @@
     });
 
     if (replayBtn) {
-      replayBtn.addEventListener("click", animateBars);
+      replayBtn.addEventListener("click", function () {
+        animateBars(true);
+      });
     }
 
     if (hasST && !isReducedMotion()) {
@@ -1723,7 +2292,9 @@
         trigger: root,
         start: "top 80%",
         once: true,
-        onEnter: animateBars
+        onEnter: function () {
+          animateBars(true);
+        }
       });
     }
 
@@ -1731,6 +2302,8 @@
       applyFilter("all");
       setView("bars");
       if (restDisclosure) restDisclosure.open = true;
+      var totalNumEl = document.getElementById("tools-total-num");
+      if (totalNumEl) totalNumEl.textContent = "7,318";
       allItems.forEach(function (li) {
         var fill = li.querySelector(".tool-bar-fill");
         if (fill) fill.style.transform = "scaleX(" + (li.style.getPropertyValue("--ratio") || "1") + ")";
@@ -1752,12 +2325,14 @@
 
     var barBefore = document.getElementById("wx-bar-before");
     var barAfter = document.getElementById("wx-bar-after");
+    var afterPin = document.getElementById("wx-after-pin");
     var valBefore = document.getElementById("wx-val-before");
     var valAfter = document.getElementById("wx-val-after");
     var stateBefore = document.getElementById("wx-state-before");
     var stateAfter = document.getElementById("wx-state-after");
     var noteBefore = document.getElementById("wx-note-before");
     var noteAfter = document.getElementById("wx-note-after");
+    var summaryStrong = document.querySelector("#wx-summary-strip strong");
     var playhead = document.getElementById("wx-playhead");
     var clockEl = document.getElementById("wx-clock");
     var raceBtn = document.getElementById("wx-race-btn");
@@ -1806,6 +2381,7 @@
       var rAfter = AFTER_MS / maxMs;
       if (barBefore) barBefore.style.transform = "scaleX(" + rBefore.toFixed(4) + ")";
       if (barAfter) barAfter.style.transform = "scaleX(" + rAfter.toFixed(4) + ")";
+      if (afterPin) afterPin.style.opacity = "1";
       if (valBefore) valBefore.textContent = "8.63 ms";
       if (valAfter) valAfter.textContent = "0.43 ms";
       if (stateBefore) stateBefore.textContent = "耗时 8.63 ms";
@@ -1828,7 +2404,7 @@
       var tracksEl = arena.querySelector(".race-tracks");
       var tracksW = tracksEl ? tracksEl.clientWidth : 600;
 
-      // Real proportional slow-motion race: 8.63ms maps to 1.95s, so 0.43ms finishes at 0.097s!
+      // Exact real-ratio slow motion: 8.63ms maps to 1.95s, so 0.43ms finishes at 0.097s (20.1x faster!)
       var totalDur = 1.95;
       var afterDur = totalDur * (AFTER_MS / BEFORE_MS);
       var clockObj = { ms: 0 };
@@ -1839,6 +2415,7 @@
       tl = window.gsap.timeline();
       tl.set(barBefore, { scaleX: 0 })
         .set(barAfter, { scaleX: 0 })
+        .set(afterPin, { opacity: 0 })
         .set(playhead, { opacity: 1, x: 0 })
         .to(
           barAfter,
@@ -1848,7 +2425,10 @@
             ease: "none",
             onComplete: function () {
               if (valAfter) valAfter.textContent = "0.43 ms";
-              if (stateAfter) stateAfter.textContent = "0.43 ms 已完成 ✓（等待优化前收尾…）";
+              if (stateAfter) stateAfter.textContent = "0.43 ms 已完成 ✓（优化前仍在求解…）";
+              if (afterPin) {
+                window.gsap.to(afterPin, { opacity: 1, duration: 0.18, ease: "power2.out" });
+              }
             }
           },
           0
@@ -1863,6 +2443,7 @@
               if (valBefore) valBefore.textContent = "8.63 ms";
               if (stateBefore) stateBefore.textContent = "耗时 8.63 ms（慢 20.1×）";
               if (stateAfter) stateAfter.textContent = "0.43 ms 完成（下降 95%）";
+              pulseKpi(summaryStrong);
             }
           },
           0
@@ -1903,9 +2484,10 @@
         if (hasGsap && !isReducedMotion()) {
           if (tl) tl.kill();
           if (playhead) window.gsap.set(playhead, { opacity: 0 });
+          if (afterPin) window.gsap.set(afterPin, { opacity: 1 });
           var maxMs = maxScaleMs();
-          window.gsap.to(barBefore, { scaleX: BEFORE_MS / maxMs, duration: 0.45, ease: "power2.out" });
-          window.gsap.to(barAfter, { scaleX: AFTER_MS / maxMs, duration: 0.45, ease: "power2.out" });
+          window.gsap.to(barBefore, { scaleX: BEFORE_MS / maxMs, duration: 0.45, ease: EASE_OUT });
+          window.gsap.to(barAfter, { scaleX: AFTER_MS / maxMs, duration: 0.45, ease: EASE_OUT });
           if (valBefore) valBefore.textContent = "8.63 ms";
           if (valAfter) valAfter.textContent = "0.43 ms";
           if (stateBefore) stateBefore.textContent = "耗时 8.63 ms";
@@ -1944,45 +2526,94 @@
    * 8. SECTION 05 CLIENT MINI CHARTS (-60% & 30% / 0 GC)
    * ========================================================================== */
   function initClientCharts() {
-    if (!hasGsap || !hasST || isReducedMotion()) return;
-
     var interactCard = document.getElementById("client-interact");
+    var queryCard = document.getElementById("client-aiquery");
+
+    function settleClient() {
+      if (interactCard) {
+        var accentBar = interactCard.querySelector(".micro-track i.is-accent");
+        if (accentBar) accentBar.style.transform = "scaleX(0.4)";
+      }
+      if (queryCard) {
+        var qBar = queryCard.querySelector(".micro-track i.is-accent");
+        var gcDot = queryCard.querySelector(".zero-gc-dot");
+        if (qBar) qBar.style.transform = "scaleX(0.3)";
+        if (gcDot) gcDot.setAttribute("cx", "250");
+      }
+    }
+    printSettlers.push(settleClient);
+
+    if (!hasGsap || !hasST || isReducedMotion()) {
+      settleClient();
+      return;
+    }
+
     if (interactCard) {
       var cutBlocks = interactCard.querySelectorAll(".quota-blocks i.is-cut");
       var accentBar = interactCard.querySelector(".micro-track i.is-accent");
-      var tl1 = window.gsap.timeline({
-        scrollTrigger: { trigger: interactCard, start: "top 84%", once: true }
-      });
+      var quotaKpi = document.getElementById("client-quota-kpi");
+      var tl1 = registerTimeline(
+        window.gsap.timeline({
+          scrollTrigger: { trigger: interactCard, start: "top 86%", once: true }
+        })
+      );
       tl1.from(cutBlocks, {
         backgroundColor: "#1e4d6b",
-        scale: 1.05,
+        scale: 1.04,
         duration: 0.45,
         stagger: 0.06,
-        ease: "power2.out"
+        ease: EASE_OUT,
+        clearProps: "backgroundColor,transform"
       });
       if (accentBar) {
-        tl1.fromTo(accentBar, { scaleX: 1 }, { scaleX: 0.4, duration: 0.75, ease: "power2.out" }, 0);
+        tl1.fromTo(
+          accentBar,
+          { scaleX: 1 },
+          {
+            scaleX: 0.4,
+            duration: 0.72,
+            ease: EASE_OUT,
+            onComplete: function () {
+              pulseKpi(quotaKpi);
+            }
+          },
+          0
+        );
       }
     }
 
-    var queryCard = document.getElementById("client-aiquery");
     if (queryCard) {
       var qBar = queryCard.querySelector(".micro-track i.is-accent");
       var gcDot = queryCard.querySelector(".zero-gc-dot");
-      var tl2 = window.gsap.timeline({
-        scrollTrigger: { trigger: queryCard, start: "top 84%", once: true }
-      });
+      var queryKpi = document.getElementById("client-aiquery-kpi");
+      var tl2 = registerTimeline(
+        window.gsap.timeline({
+          scrollTrigger: { trigger: queryCard, start: "top 86%", once: true }
+        })
+      );
       if (qBar) {
-        tl2.fromTo(qBar, { scaleX: 1 }, { scaleX: 0.3, duration: 0.75, ease: "power2.out" }, 0);
+        tl2.fromTo(
+          qBar,
+          { scaleX: 1 },
+          {
+            scaleX: 0.3,
+            duration: 0.72,
+            ease: EASE_OUT,
+            onComplete: function () {
+              pulseKpi(queryKpi);
+            }
+          },
+          0
+        );
       }
       if (gcDot) {
-        tl2.fromTo(gcDot, { attr: { cx: 6 } }, { attr: { cx: 250 }, duration: 1.0, ease: "power2.inOut" }, 0.1);
+        tl2.fromTo(gcDot, { attr: { cx: 6 } }, { attr: { cx: 250 }, duration: 0.95, ease: EASE_SCAN }, 0.08);
       }
     }
   }
 
   /* ==========================================================================
-   * 9. SHOWCASE 7: 混音器 PCM 音频回归示波器（119 → 0 跳变）
+   * 9. SHOWCASE 7: 混音器 PCM 音频回归示波器（100% 计数/状态/按钮/画面同步）
    * ========================================================================== */
   function initAudioScope() {
     var lab = document.getElementById("audio-lab");
@@ -1993,19 +2624,26 @@
 
     var modeBtns = Array.prototype.slice.call(lab.querySelectorAll("[data-audio-mode]"));
     var pauseBtn = document.getElementById("audio-pause-btn");
+    var stateKpi = document.getElementById("audio-state-kpi");
+    var glitchLabelEl = document.getElementById("audio-glitch-label");
     var glitchValEl = document.getElementById("audio-glitch-val");
+    var progressFillEl = document.getElementById("audio-progress-fill");
+    var statusTextEl = document.getElementById("audio-status-text");
 
     var width = 800;
     var height = 196;
     var mode = "sweep"; // "before" | "sweep" | "after"
     var userPaused = false;
-    var inView = true;
+    var inView = false;
     var rafId = null;
     var phase = 0;
-    var sweepX = 0.56; // 0..1 divider: left = fixed (0), right = before (119)
-    var autoSweepDir = 1;
 
-    // Deterministic spike anchors simulating A-G glitch sites along waveform phase
+    // Sweep progresses cleanly 0.04 -> 1.0 so counter/state ONLY hits 0 when all spikes clear!
+    var sweepX = isReducedMotion() ? 0.52 : 0.04;
+    var autoSweeping = !isReducedMotion();
+    var sweepCompleted = false;
+    var hasEntered = false;
+
     var spikePositions = [0.09, 0.21, 0.34, 0.46, 0.58, 0.71, 0.83, 0.93];
     var spikeLabels = ["A", "B", "C", "D", "E", "F", "G", "B"];
 
@@ -2015,18 +2653,101 @@
       height = dims.h;
     }
 
-    function setModeUI(nextMode) {
+    var lastStateSig = "";
+    function syncTelemetryUI(force) {
+      var pct = Math.round(
+        (mode === "before" ? 0 : mode === "after" ? 1 : Math.max(0, Math.min(1, sweepX))) * 100
+      );
+      var pausedSuffix = userPaused ? "（已暂停）" : "";
+      var sig = mode + "|" + pct + "|" + (autoSweeping ? 1 : 0) + "|" + (userPaused ? 1 : 0);
+      if (!force && sig === lastStateSig) return;
+      lastStateSig = sig;
+
+      if (stateKpi) {
+        stateKpi.classList.remove("is-before", "is-scanning", "is-done");
+      }
+
+      if (progressFillEl) {
+        progressFillEl.style.transform = "scaleX(" + (pct / 100).toFixed(3) + ")";
+      }
+
+      if (mode === "before" || (mode === "sweep" && !autoSweeping && pct <= 3)) {
+        if (stateKpi) stateKpi.classList.add("is-before");
+        if (glitchLabelEl) glitchLabelEl.textContent = "修复前检测" + pausedSuffix;
+        if (glitchValEl) glitchValEl.textContent = "119 处 A–G 跳变";
+        if (statusTextEl) {
+          statusTextEl.textContent =
+            "修复前状态：切换、变速与切片衔接处存在 119 处 A–G 类跳变（采集 226.82 s）" + pausedSuffix + "。";
+        }
+      } else if (mode === "after" || (mode === "sweep" && pct >= 99)) {
+        if (stateKpi) stateKpi.classList.add("is-done");
+        if (glitchLabelEl) {
+          glitchLabelEl.textContent = (mode === "after" ? "修复后验证" : "对比完成 · 已清零") + pausedSuffix;
+        }
+        if (glitchValEl) {
+          glitchValEl.textContent = mode === "after" ? "0 处跳变" : "119 → 0（已清零）";
+        }
+        if (statusTextEl) {
+          statusTextEl.textContent =
+            "修复后状态：全段波形连续平滑，A–G 七类跳变降至 0（采集 232.38 s，四组回归用例全部通过）" +
+            pausedSuffix +
+            "。";
+        }
+      } else {
+        // Active sweep or manual split comparison — right side STILL shows glitches, so state explicitly reflects split!
+        if (stateKpi) stateKpi.classList.add("is-scanning");
+        if (glitchLabelEl) {
+          glitchLabelEl.textContent = (autoSweeping ? "对比扫描中 " : "分屏对比 ") + pct + "%" + pausedSuffix;
+        }
+        if (glitchValEl) {
+          glitchValEl.textContent = "左 0 / 右 119";
+        }
+        if (statusTextEl) {
+          statusTextEl.textContent =
+            "对比中（" +
+            pct +
+            "%）：左侧已平滑修复（0 跳变），右侧仍显示修复前 119 处 A–G 跳变；扫至终点后清零（可拖拽分割线）" +
+            pausedSuffix +
+            "。";
+        }
+      }
+    }
+
+    function setModeUI(nextMode, opts) {
+      opts = opts || {};
       mode = nextMode;
       modeBtns.forEach(function (btn) {
         var on = btn.getAttribute("data-audio-mode") === nextMode;
         btn.classList.toggle("is-active", on);
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      if (glitchValEl) {
-        if (nextMode === "before") glitchValEl.textContent = "119 处跳变";
-        else if (nextMode === "after") glitchValEl.textContent = "0 处跳变";
-        else glitchValEl.textContent = "119 → 0";
+
+      if (nextMode === "before") {
+        sweepX = 0;
+        autoSweeping = false;
+        sweepCompleted = false;
+      } else if (nextMode === "after") {
+        sweepX = 1;
+        autoSweeping = false;
+        sweepCompleted = true;
+      } else if (nextMode === "sweep") {
+        if (opts.manualScrub) {
+          autoSweeping = false;
+          sweepCompleted = sweepX >= 0.99;
+        } else if (userPaused || isReducedMotion()) {
+          // If paused or reduced-motion, show clean 52% split comparison immediately
+          sweepX = 0.52;
+          autoSweeping = false;
+          sweepCompleted = false;
+        } else {
+          // Start clean one-way left-to-right sweep from 0.04 -> 1.0
+          sweepX = 0.04;
+          autoSweeping = true;
+          sweepCompleted = false;
+        }
       }
+
+      syncTelemetryUI(true);
       drawScope(0);
     }
 
@@ -2035,7 +2756,6 @@
       var base = Math.sin(t) * 0.52 + Math.sin(t * 2.02 + 0.6) * 0.26 + Math.cos(t * 0.5) * 0.16;
       if (isFixed) return base * 0.86;
 
-      // Add sharp step/discontinuity glitches near spike anchors
       var u = (nx + phase * 0.04) % 1;
       for (var s = 0; s < spikePositions.length; s++) {
         var d = Math.abs(u - spikePositions[s]);
@@ -2048,7 +2768,6 @@
     }
 
     function drawChannel(centerY, amp, chLabel, chOffset, dividerPx) {
-      // Zero reference hairline
       ctx.strokeStyle = "#d4d0c5";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -2056,17 +2775,15 @@
       ctx.lineTo(width, centerY);
       ctx.stroke();
 
-      // Channel label
       ctx.fillStyle = "#52504a";
-      ctx.font = "600 10.5px ui-monospace, SFMono-Regular, monospace";
+      ctx.font = "600 10.5px sans-serif";
       ctx.fillText(chLabel, 8, centerY - amp + 10);
 
       var step = 2;
 
-      // Draw FIXED portion (left of divider)
       if (dividerPx > 1) {
         ctx.strokeStyle = "#1b6246";
-        ctx.lineWidth = 1.65;
+        ctx.lineWidth = 1.75;
         ctx.beginPath();
         for (var x = 0; x <= dividerPx; x += step) {
           var y = centerY - sampleWave(x / width, chOffset, true) * amp;
@@ -2076,10 +2793,9 @@
         ctx.stroke();
       }
 
-      // Draw BEFORE portion (right of divider)
       if (dividerPx < width - 1) {
         ctx.strokeStyle = "#9e321f";
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.55;
         ctx.beginPath();
         var startX = Math.max(0, Math.floor(dividerPx));
         for (var bx = startX; bx <= width; bx += step) {
@@ -2089,7 +2805,6 @@
         }
         ctx.stroke();
 
-        // Highlight glitch spike markers on top channel
         if (chOffset === 0) {
           for (var s = 0; s < spikePositions.length; s++) {
             var sxNorm = (spikePositions[s] - ((phase * 0.04) % 1) + 1) % 1;
@@ -2114,7 +2829,6 @@
     function drawScope(dt) {
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle vertical time ticks
       ctx.strokeStyle = "rgba(23, 24, 26, 0.06)";
       ctx.lineWidth = 1;
       for (var gx = 60; gx < width; gx += 60) {
@@ -2125,15 +2839,17 @@
       }
 
       if (!isReducedMotion() && !userPaused) {
-        phase += dt * 3.1;
-        if (mode === "sweep") {
-          sweepX += dt * 0.16 * autoSweepDir;
-          if (sweepX >= 0.92) {
-            sweepX = 0.92;
-            autoSweepDir = -1;
-          } else if (sweepX <= 0.12) {
-            sweepX = 0.12;
-            autoSweepDir = 1;
+        phase += dt * 2.9;
+        if (mode === "sweep" && autoSweeping && hasEntered) {
+          sweepX = Math.min(1, sweepX + dt * 0.34);
+          if (sweepX >= 1) {
+            sweepX = 1;
+            autoSweeping = false;
+            if (!sweepCompleted) {
+              sweepCompleted = true;
+              syncTelemetryUI(true);
+              pulseKpi(stateKpi);
+            }
           }
         }
       }
@@ -2141,12 +2857,18 @@
       var dividerPx =
         mode === "after" ? width : mode === "before" ? 0 : Math.round(sweepX * width);
 
-      var amp = Math.max(24, height * 0.19);
-      drawChannel(height * 0.30, amp, "CH-L", 0, dividerPx);
-      drawChannel(height * 0.72, amp, "CH-R", 1.15, dividerPx);
+      var safeBottom = 22;
+      var usableH = Math.max(56, height - safeBottom);
+      var amp = Math.max(12, Math.min(28, usableH * 0.18));
+      drawChannel(usableH * 0.30, amp, "左声道 L", 0, dividerPx);
+      drawChannel(usableH * 0.74, amp, "右声道 R", 1.15, dividerPx);
 
-      // Divider handle in sweep mode
-      if (mode === "sweep") {
+      // Subtle clean bottom strip so labels never touch lower wave peaks even in compact print height
+      ctx.fillStyle = "rgba(243, 241, 235, 0.9)";
+      ctx.fillRect(0, height - 20, width, 20);
+
+      // Divider line & honest zone labels matching exact canvas state
+      if (mode === "sweep" && dividerPx > 2 && dividerPx < width - 2) {
         ctx.strokeStyle = "#1e4d6b";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -2154,27 +2876,44 @@
         ctx.lineTo(dividerPx, height);
         ctx.stroke();
 
-        // Compact zone labels
+        // Small grabber handle on divider
+        ctx.fillStyle = "#1e4d6b";
+        ctx.fillRect(dividerPx - 3, usableH * 0.5 - 10, 6, 20);
+
         ctx.font = "600 11px sans-serif";
-        if (dividerPx > 120) {
+        if (dividerPx > 118) {
           ctx.fillStyle = "#1b6246";
-          ctx.fillText("修复后 · 0 跳变", 10, height - 8);
+          ctx.fillText("修复后 · 0 跳变", 10, height - 6);
         }
-        if (width - dividerPx > 140) {
+        if (width - dividerPx > 144) {
           ctx.fillStyle = "#9e321f";
-          ctx.fillText("修复前 · 119 处 A–G 跳变", dividerPx + 10, height - 8);
+          ctx.fillText("修复前 · 119 处 A–G 跳变", dividerPx + 10, height - 6);
         }
       } else {
+        var isClean = mode === "after" || (mode === "sweep" && dividerPx >= width - 2);
         ctx.font = "600 11.5px sans-serif";
-        ctx.fillStyle = mode === "after" ? "#1b6246" : "#9e321f";
+        ctx.fillStyle = isClean ? "#1b6246" : "#9e321f";
         ctx.fillText(
-          mode === "after"
+          isClean
             ? "修复后：采样级锁定 transport + 平滑斜坡 + 交叉淡化 · 0 跳变（232.38 s）"
             : "修复前：切换 / 变速 / 切片衔接处出现 119 处 A–G 类跳变（226.82 s）",
           10,
-          height - 8
+          height - 6
         );
       }
+
+      // Visual paused pill on canvas when paused
+      if (userPaused) {
+        var pLabel = "已暂停";
+        ctx.font = "700 11px sans-serif";
+        var pw = ctx.measureText(pLabel).width + 14;
+        ctx.fillStyle = "rgba(23, 24, 26, 0.84)";
+        ctx.fillRect(width - pw - 8, 8, pw, 20);
+        ctx.fillStyle = "#fbfaf7";
+        ctx.fillText(pLabel, width - pw - 1, 22);
+      }
+
+      syncTelemetryUI(false);
     }
 
     var lastTs = 0;
@@ -2203,13 +2942,11 @@
       }
     }
 
-    // Allow clicking/dragging canvas to scrub comparison divider
     var dragging = false;
     function scrubAt(clientX) {
       var rect = canvas.getBoundingClientRect();
-      sweepX = Math.max(0.04, Math.min(0.96, (clientX - rect.left) / Math.max(1, rect.width)));
-      if (mode !== "sweep") setModeUI("sweep");
-      drawScope(0);
+      sweepX = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      setModeUI("sweep", { manualScrub: true });
     }
 
     canvas.addEventListener("pointerdown", function (e) {
@@ -2225,7 +2962,9 @@
 
     modeBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
+        hasEntered = true;
         setModeUI(btn.getAttribute("data-audio-mode"));
+        if (!userPaused && !isReducedMotion()) startLoop();
       });
     });
 
@@ -2234,14 +2973,43 @@
         userPaused = !userPaused;
         pauseBtn.setAttribute("aria-pressed", userPaused ? "true" : "false");
         pauseBtn.textContent = userPaused ? "继续波形" : "暂停波形";
-        if (userPaused) stopLoop();
-        else startLoop();
+        if (userPaused) {
+          stopLoop();
+          drawScope(0);
+        } else {
+          startLoop();
+        }
+        syncTelemetryUI(true);
       });
     }
 
     resizeScope();
+    syncTelemetryUI(true);
     drawScope(0);
-    if (!isReducedMotion()) startLoop();
+
+    if (hasST && !isReducedMotion()) {
+      window.ScrollTrigger.create({
+        trigger: lab,
+        start: "top 82%",
+        once: true,
+        onEnter: function () {
+          hasEntered = true;
+          if (mode === "sweep" && !userPaused) {
+            sweepX = 0.04;
+            autoSweeping = true;
+            sweepCompleted = false;
+            syncTelemetryUI(true);
+            startLoop();
+          }
+        }
+      });
+    } else {
+      hasEntered = true;
+      sweepX = 0.52;
+      autoSweeping = false;
+      syncTelemetryUI(true);
+      drawScope(0);
+    }
 
     if ("ResizeObserver" in window) {
       var ro = new ResizeObserver(function () {
@@ -2269,14 +3037,26 @@
 
     printSettlers.push(function () {
       mode = "sweep";
-      sweepX = 0.54;
+      autoSweeping = false;
+      userPaused = false;
+      sweepX = 0.52;
+      if (glitchLabelEl) glitchLabelEl.textContent = "修复前后分屏对比";
+      if (glitchValEl) glitchValEl.textContent = "左 0 / 右 119（119 → 0）";
+      if (statusTextEl) {
+        statusTextEl.textContent =
+          "静态分屏对比：左侧显示修复后平滑波形（0 跳变），右侧显示修复前 119 处 A–G 跳变（可拖拽分割线或点选上方状态）。";
+      }
+      if (stateKpi) {
+        stateKpi.classList.remove("is-before", "is-scanning");
+        stateKpi.classList.add("is-done");
+      }
       resizeScope();
       drawScope(0);
     });
   }
 
   /* ==========================================================================
-   * 10. GSAP MATCHMEDIA + PRINT SETTLEMENT
+   * 10. GSAP MATCHMEDIA + IRONCLAD PRINT SETTLEMENT
    * ========================================================================== */
   function initAll() {
     initNavigation();
@@ -2299,15 +3079,13 @@
         function (context) {
           var cond = context.conditions;
           if (cond.reduceMotion) {
-            printSettlers.forEach(function (fn) {
-              try {
-                fn();
-              } catch (e) {}
-            });
+            settleAllForPrint();
+            // Keep tools rest collapsed in interactive reduced-motion browsing
+            var rest = document.getElementById("tools-rest-disclosure");
+            if (rest) rest.open = false;
             return;
           }
 
-          // Top-level ScrollTrigger scrub for reading progress hairline
           var progressBar = document.querySelector(".scroll-progress-bar");
           if (hasST && progressBar) {
             window.gsap
@@ -2322,12 +3100,12 @@
               .fromTo(progressBar, { scaleX: 0 }, { scaleX: 1, ease: "none" });
           }
 
-          // Crisp subtle card reveal for sections (only transform + opacity, fast, never hides hero)
+          // Unified subtle card reveal (registered so beforeprint ALWAYS settles every card to opacity: 1)
           var revealCards = document.querySelectorAll(".section .lab-card, .section .client-card");
           if (hasST && revealCards.length) {
-            var yShift = cond.isMobile ? 12 : 20;
+            var yShift = cond.isMobile ? 10 : 16;
             revealCards.forEach(function (cardEl) {
-              window.gsap
+              var tl = window.gsap
                 .timeline({
                   scrollTrigger: {
                     trigger: cardEl,
@@ -2337,11 +3115,12 @@
                 })
                 .from(cardEl, {
                   y: yShift,
-                  opacity: 0.35,
-                  duration: 0.42,
-                  ease: "power2.out",
+                  opacity: 0.25,
+                  duration: 0.46,
+                  ease: EASE_OUT,
                   clearProps: "transform,opacity"
                 });
+              registerTimeline(tl);
             });
           }
 
@@ -2354,16 +3133,15 @@
       initClientCharts();
     }
 
-    window.addEventListener("beforeprint", function () {
-      document.querySelectorAll("details").forEach(function (d) {
-        d.open = true;
-      });
-      printSettlers.forEach(function (fn) {
-        try {
-          fn();
-        } catch (e) {}
-      });
-    });
+    window.addEventListener("beforeprint", settleAllForPrint);
+    if (window.matchMedia) {
+      var printMq = window.matchMedia("print");
+      var onPrintChange = function (e) {
+        if (e.matches) settleAllForPrint();
+      };
+      if (printMq.addEventListener) printMq.addEventListener("change", onPrintChange);
+      else if (printMq.addListener) printMq.addListener(onPrintChange);
+    }
   }
 
   if (document.readyState === "loading") {

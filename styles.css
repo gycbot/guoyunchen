@@ -37,6 +37,31 @@ html {
   overflow-x: clip;
 }
 
+/* Progressive enhancement: hide JS-only controls & blank canvases when JS is disabled */
+html:not(.js-ready) .js-only {
+  display: none !important;
+}
+
+.hero-static-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.js-ready .hero-static-svg {
+  display: none;
+}
+
+.noscript-fallback {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.js-ready .noscript-fallback {
+  display: none;
+}
+
 body {
   margin: 0;
   color: var(--ink);
@@ -145,9 +170,8 @@ button {
 .header-note {
   margin: 0;
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
 }
 
 .toc {
@@ -213,20 +237,20 @@ button {
     max(24px, env(safe-area-inset-left));
 }
 
-/* ==================== HERO STAGE (923 NODES) ==================== */
+/* ==================== HERO STAGE (923 NODES CENTERPIECE) ==================== */
 .hero {
-  padding: 28px 0 28px;
+  padding: 22px 0 26px;
   border-bottom: 1px solid var(--line);
 }
 
 .hero-stage {
   position: relative;
-  min-height: 430px;
+  min-height: 486px;
   background: var(--white);
   border: 1px solid var(--line-strong);
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 0.90fr) minmax(0, 1.10fr);
 }
 
 .hero-canvas-wrap {
@@ -234,9 +258,9 @@ button {
   inset: 0;
   background-color: var(--white);
   background-image:
-    linear-gradient(to right, rgba(30, 77, 107, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 77, 107, 0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to right, rgba(30, 77, 107, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 77, 107, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 .hero-canvas {
@@ -246,11 +270,20 @@ button {
   touch-action: pan-y;
 }
 
+/* Position the No-JS static SVG nicely over the right visual stage on desktop */
+.hero-static-svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64%;
+  height: 100%;
+}
+
 .hero-editorial {
   position: relative;
   z-index: 2;
   grid-column: 1;
-  padding: 36px 40px 36px 36px;
+  padding: 36px 28px 36px 34px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -258,7 +291,7 @@ button {
     90deg,
     rgba(251, 250, 247, 0.98) 0%,
     rgba(251, 250, 247, 0.95) 74%,
-    rgba(251, 250, 247, 0.72) 90%,
+    rgba(251, 250, 247, 0.62) 91%,
     rgba(251, 250, 247, 0) 100%
   );
   pointer-events: none;
@@ -268,18 +301,16 @@ button {
   pointer-events: auto;
 }
 
-.kicker {
-  margin: 0 0 10px;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+.editorial-rule {
+  width: 36px;
+  height: 3px;
+  background: var(--accent);
+  margin-bottom: 14px;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(2.15rem, 4vw, 3.1rem);
+  font-size: clamp(2.15rem, 4vw, 3.05rem);
   line-height: 1.15;
   letter-spacing: 0.06em;
   font-weight: 720;
@@ -288,7 +319,7 @@ button {
 
 .role {
   margin: 10px 0 0;
-  font-size: 1.12rem;
+  font-size: 1.1rem;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -302,8 +333,8 @@ button {
 
 .lede {
   margin: 16px 0 0;
-  max-width: 38em;
-  font-size: 15px;
+  max-width: 34em;
+  font-size: 14.8px;
   line-height: 1.72;
   color: var(--ink-2);
 }
@@ -315,11 +346,11 @@ button {
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
   padding: 6px 8px 6px 12px;
-  background: rgba(251, 250, 247, 0.94);
+  background: rgba(251, 250, 247, 0.95);
   border: 1px solid var(--line-strong);
 }
 
@@ -347,7 +378,8 @@ button {
 
 .hero-hud-actions {
   display: inline-flex;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 /* ==================== UNIFIED CONTROLS ==================== */
@@ -359,7 +391,7 @@ button {
   justify-content: center;
   gap: 6px;
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 11px;
   border: 1px solid var(--line-strong);
   background: var(--white);
   color: var(--ink);
@@ -411,7 +443,7 @@ button {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
-  margin-top: 16px;
+  margin-top: 14px;
   background: var(--line);
   border: 1px solid var(--line-strong);
 }
@@ -419,7 +451,7 @@ button {
 .metric-card {
   position: relative;
   display: block;
-  padding: 15px 16px 14px;
+  padding: 14px 16px 13px;
   background: var(--white);
   text-decoration: none;
   color: var(--ink);
@@ -453,8 +485,8 @@ button {
 .metric-code {
   display: block;
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 
@@ -491,7 +523,7 @@ button {
 
 /* ==================== SECTIONS ==================== */
 .section {
-  padding: 54px 0 12px;
+  padding: 50px 0 12px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -501,28 +533,20 @@ button {
 
 .section-head {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 52px 1fr;
   gap: 12px;
-  align-items: start;
-  margin-bottom: 20px;
+  align-items: baseline;
+  margin-bottom: 18px;
 }
 
 .section-index {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0.04em;
-}
-
-.section-kicker {
-  margin: 0 0 4px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
 }
 
 .section h2 {
@@ -533,7 +557,7 @@ button {
 }
 
 .section h3 {
-  margin: 24px 0 10px;
+  margin: 22px 0 10px;
   font-size: 1.05rem;
   font-weight: 660;
 }
@@ -558,10 +582,10 @@ button {
   line-height: 1.6;
 }
 
-/* ==================== 01 PROSE + MINI CHARTS ==================== */
+/* ==================== 01 PROSE + MINI CHARTS (ZERO FAKE TREND) ==================== */
 .prose-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 1.10fr) minmax(0, 1.08fr);
   gap: 20px;
   align-items: start;
 }
@@ -604,50 +628,61 @@ button {
 
 .mini-caption {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12.2px;
   line-height: 1.48;
   color: var(--ink-2);
 }
 
-.kb-stack {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  align-items: end;
-  gap: 3px;
-  height: 44px;
-  padding-top: 6px;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.kb-stack span {
-  display: block;
-  width: 100%;
-  height: calc(var(--h) * 100%);
-  background: var(--accent);
-  transform-origin: bottom center;
-  opacity: 0.88;
-}
-
-.kb-stack span:nth-child(odd) {
-  background: #356787;
-}
-
-.skill-tiles {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 3px;
+.kb-matrix-wrap,
+.skill-tiles-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
   padding: 4px 0;
+}
+
+/* 125 uniform cells (25 columns x 5 rows) — pure quantity, zero trend */
+.kb-matrix {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.kb-matrix i {
+  display: block;
+  height: 7px;
+  background: var(--accent);
+  opacity: 0.86;
+}
+
+/* 50 uniform cells (10 columns x 5 rows) — pure quantity, zero fake category colors */
+.skill-tiles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
 }
 
 .skill-tiles i {
   display: block;
   height: 7px;
   background: var(--accent);
-  opacity: 0.82;
+  opacity: 0.86;
 }
 
-.skill-tiles i:nth-child(5n) {
-  background: var(--pass);
+.matrix-plus-cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent-deep);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .mini-foot {
@@ -665,7 +700,7 @@ button {
   white-space: nowrap;
 }
 
-/* ==================== INTERACTIVE LAB CARDS ==================== */
+/* ==================== INTERACTIVE LAB CARDS & UNIFIED PHASE BANNER ==================== */
 .lab-card {
   margin: 22px 0 8px;
   background: var(--white);
@@ -698,7 +733,7 @@ button {
   font-family: var(--mono);
   font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .lab-controls {
@@ -706,6 +741,56 @@ button {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.phase-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  font-size: 13px;
+  transition: border-color 180ms ease-out, background-color 180ms ease-out;
+}
+
+.phase-banner.is-alert {
+  border-left-color: var(--alert);
+  background: #faf2f0;
+}
+
+.phase-banner.is-pass {
+  border-left-color: var(--pass);
+  background: #eff7f3;
+}
+
+.phase-step-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.phase-banner.is-alert .phase-step-badge {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.phase-banner.is-pass .phase-step-badge {
+  background: var(--pass-soft);
+  color: var(--pass);
+}
+
+.phase-step-desc {
+  color: var(--ink-2);
+  font-size: 13px;
 }
 
 .lab-foot {
@@ -721,24 +806,30 @@ button {
 
 .lab-status {
   margin: 0;
-  font-size: 13.5px;
-  color: var(--ink-2);
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .lab-kpi-inline {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 5px 10px;
+  padding: 6px 12px;
   background: var(--paper);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   font-size: 13px;
   color: var(--ink-2);
+  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.lab-kpi-inline.is-settled {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .lab-kpi-inline strong {
   font-family: var(--mono);
-  font-size: 1.18rem;
+  font-size: 1.24rem;
   font-weight: 700;
   color: var(--accent-deep);
   font-variant-numeric: tabular-nums;
@@ -749,7 +840,7 @@ button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .code-pane {
@@ -771,9 +862,8 @@ button {
 }
 
 .code-badge {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -795,8 +885,8 @@ button {
   background: linear-gradient(
     to bottom,
     rgba(30, 77, 107, 0) 0%,
-    rgba(30, 77, 107, 0.14) 55%,
-    rgba(30, 77, 107, 0.36) 100%
+    rgba(30, 77, 107, 0.16) 55%,
+    rgba(30, 77, 107, 0.4) 100%
   );
   border-bottom: 2px solid var(--accent);
   pointer-events: none;
@@ -875,9 +965,9 @@ button {
   color: var(--alert);
 }
 
-/* Eval step states (pure transform & opacity + background tint) */
+/* Eval step states */
 .eval-stage.is-step-0 .is-rebuilt code {
-  opacity: 0.25;
+  opacity: 0.24;
 }
 .eval-stage.is-step-0 .diff-chip {
   opacity: 0;
@@ -902,21 +992,23 @@ button {
   opacity: 0.16;
 }
 .eval-stage.is-step-2 .mask-overlay {
-  opacity: 0.92;
+  opacity: 0.94;
   transform: scaleX(1);
 }
 .eval-stage.is-step-2 .is-rebuilt {
-  background: rgba(30, 77, 107, 0.08);
+  background: rgba(30, 77, 107, 0.1);
 }
 .eval-stage.is-step-2 .diff-chip {
   opacity: 0;
 }
 
 .eval-stage.is-step-3 .is-diff-focus {
-  background: rgba(30, 77, 107, 0.08);
+  background: rgba(30, 77, 107, 0.11);
+  border-left: 3px solid var(--accent);
 }
 .eval-stage.is-step-3 .is-caught {
   background: var(--alert-soft);
+  border-left: 3px solid var(--alert);
 }
 .eval-stage.is-step-3 .is-caught code {
   color: var(--alert);
@@ -1025,7 +1117,7 @@ button {
 .matrix-telemetry {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   margin-top: 14px;
 }
@@ -1043,7 +1135,7 @@ button {
 
 .matrix-kpi strong {
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -1080,16 +1172,6 @@ button {
   width: 100%;
   height: 224px;
   cursor: crosshair;
-}
-
-.noscript-fallback {
-  margin: 10px 0 0;
-  font-size: 13.5px;
-  color: var(--ink-2);
-}
-
-.js-ready .noscript-fallback {
-  display: none;
 }
 
 .device-loop {
@@ -1145,17 +1227,23 @@ button {
   font-weight: 600;
 }
 
-/* ==================== SHOWCASE 2: GROKKO SVG ==================== */
+/* ==================== SHOWCASE 2: GROKKO RESPONSIVE SVG ==================== */
 .grokko-svg-wrap {
-  margin-top: 14px;
+  margin-top: 12px;
   border: 1px solid var(--line);
   background: var(--white);
-  overflow-x: auto;
+  overflow: hidden;
 }
 
-.grokko-svg-wrap svg {
+.grokko-svg-desktop {
+  display: block;
   width: 100%;
-  min-width: 640px;
+  height: auto;
+}
+
+.grokko-svg-mobile {
+  display: none;
+  width: 100%;
   height: auto;
 }
 
@@ -1170,19 +1258,38 @@ button {
 .gk-node.is-lit rect {
   fill: var(--accent-soft);
   stroke: var(--accent);
-  stroke-width: 2.2;
+  stroke-width: 2.4;
 }
 
 .gk-node.is-fault rect {
   fill: var(--alert-soft);
   stroke: var(--alert);
-  stroke-width: 2.2;
+  stroke-width: 2.4;
 }
 
 .gk-node.is-recovered rect {
   fill: var(--pass-soft);
   stroke: var(--pass);
-  stroke-width: 2.2;
+  stroke-width: 2.4;
+}
+
+.gk-path {
+  transition: stroke 180ms ease-out, stroke-width 180ms ease-out, opacity 180ms ease-out;
+}
+
+.gk-path.is-active {
+  stroke: var(--accent);
+  stroke-width: 2.8;
+}
+
+.gk-path.is-fault-path {
+  stroke: var(--alert);
+  stroke-width: 2.8;
+}
+
+.gk-path.is-pass-path {
+  stroke: var(--pass);
+  stroke-width: 2.8;
 }
 
 /* ==================== SHOWCASE 3: AI TOOLS (15 ITEMS, 7,318) ==================== */
@@ -1218,8 +1325,9 @@ button {
 .tools-total-chip {
   font-family: var(--mono);
   font-size: 12.5px;
-  padding: 3px 10px;
+  padding: 4px 10px;
   background: var(--accent-soft);
+  border: 1px solid var(--accent);
   color: var(--accent-deep);
   font-variant-numeric: tabular-nums;
 }
@@ -1240,7 +1348,7 @@ button {
 }
 
 .tool-item.is-minor {
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .tool-row-btn {
@@ -1256,6 +1364,11 @@ button {
   cursor: pointer;
   min-height: 46px;
   transition: background-color 150ms ease-out;
+}
+
+html:not(.js-ready) .tool-row-btn {
+  grid-template-columns: minmax(270px, 320px) 1fr 68px;
+  cursor: default;
 }
 
 .tool-row-btn:hover {
@@ -1394,7 +1507,7 @@ button {
   padding: 11px 14px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--ink-2);
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -1534,7 +1647,7 @@ button {
 /* ==================== SHOWCASE 4: WANXIANG FRAME RACE ==================== */
 .race-arena {
   margin-top: 16px;
-  padding: 14px 16px 16px;
+  padding: 14px 16px 14px;
   background: var(--paper);
   border: 1px solid var(--line);
 }
@@ -1559,7 +1672,7 @@ button {
   position: relative;
   display: grid;
   gap: 18px;
-  padding: 26px 0 6px;
+  padding: 28px 0 6px;
 }
 
 .ref-line {
@@ -1576,7 +1689,7 @@ button {
 .ref-line span {
   position: absolute;
   right: 6px;
-  top: 2px;
+  top: 4px;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--alert);
@@ -1605,13 +1718,13 @@ button {
 
 .race-playhead em {
   position: absolute;
-  top: -18px;
-  left: 4px;
+  top: 4px;
+  left: 6px;
   font-style: normal;
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 700;
-  padding: 1px 5px;
+  padding: 1px 6px;
   background: var(--ink);
   color: var(--white);
   white-space: nowrap;
@@ -1684,6 +1797,27 @@ button {
   transform: scaleX(0.0258);
 }
 
+.race-finish-pin {
+  position: absolute;
+  top: 50%;
+  left: calc(2.58% + 8px);
+  transform: translateY(-50%);
+  padding: 1px 7px;
+  background: var(--pass-soft);
+  border: 1px solid var(--pass);
+  color: var(--pass);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: left 240ms ease-out, opacity 180ms ease-out;
+}
+
+.race-arena[data-scale="direct"] .race-finish-pin {
+  left: calc(4.98% + 8px);
+}
+
 .race-row-foot {
   display: flex;
   justify-content: space-between;
@@ -1705,6 +1839,28 @@ button {
 
 .race-state.is-done {
   color: var(--pass);
+}
+
+.race-summary-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.race-summary-strip strong {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  padding: 2px 9px;
+  border: 1px solid var(--accent);
 }
 
 .arch-split {
@@ -2042,7 +2198,7 @@ button {
 
 .scope-telemetry {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-top: 14px;
 }
@@ -2051,6 +2207,34 @@ button {
   padding: 9px 12px;
   background: var(--paper);
   border: 1px solid var(--line);
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+
+.scope-kpi.is-before {
+  background: var(--alert-soft);
+  border-color: var(--alert);
+}
+
+.scope-kpi.is-before strong {
+  color: var(--alert);
+}
+
+.scope-kpi.is-scanning {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.scope-kpi.is-scanning strong {
+  color: var(--accent-deep);
+}
+
+.scope-kpi.is-done {
+  background: var(--pass-soft);
+  border-color: var(--pass);
+}
+
+.scope-kpi.is-done strong {
+  color: var(--pass);
 }
 
 .scope-kpi span {
@@ -2063,9 +2247,33 @@ button {
   display: block;
   margin-top: 2px;
   font-family: var(--mono);
-  font-size: 14.5px;
+  font-size: 14px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+
+.scope-progress-track {
+  height: 4px;
+  margin-top: 6px;
+  background: rgba(23, 24, 26, 0.1);
+  overflow: hidden;
+}
+
+.scope-progress-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--pass);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+.scope-kpi.is-before .scope-progress-fill {
+  background: var(--alert);
+}
+
+.scope-kpi.is-scanning .scope-progress-fill {
+  background: var(--accent);
 }
 
 .scope-canvas-wrap {
@@ -2078,6 +2286,14 @@ button {
 .scope-canvas {
   width: 100%;
   height: 196px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.scope-status-line {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
 }
 
 .regression-suites {
@@ -2168,7 +2384,13 @@ button {
   }
 
   .hero-canvas {
-    height: 220px;
+    height: 274px;
+  }
+
+  .hero-static-svg {
+    position: static;
+    width: 100%;
+    height: 240px;
   }
 
   .hero-hud {
@@ -2214,6 +2436,17 @@ button {
   }
 }
 
+/* Dedicated vertical Grokko layout below 720px: zero clipping, zero horizontal scroll */
+@media (max-width: 720px) {
+  .grokko-svg-desktop {
+    display: none;
+  }
+
+  .grokko-svg-mobile {
+    display: block;
+  }
+}
+
 @media (max-width: 640px) {
   :root {
     --header-h: 82px;
@@ -2240,11 +2473,15 @@ button {
   .pill-btn,
   .filter-btn {
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 11px;
   }
 
   .hero {
-    padding-top: 18px;
+    padding-top: 16px;
+  }
+
+  .hero-canvas {
+    height: 268px;
   }
 
   .meta-line {
@@ -2272,10 +2509,15 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .tool-row-btn {
+  .tool-row-btn,
+  html:not(.js-ready) .tool-row-btn {
     grid-template-columns: 1fr auto 20px;
     gap: 6px 10px;
     padding: 12px 4px;
+  }
+
+  html:not(.js-ready) .tool-row-btn {
+    grid-template-columns: 1fr auto;
   }
 
   .tool-track {
@@ -2316,9 +2558,17 @@ button {
   .race-ruler span:nth-child(4) {
     display: none;
   }
+
+  .race-finish-pin {
+    font-size: 10.5px;
+  }
 }
 
 @media (max-width: 380px) {
+  .hero-canvas {
+    height: 248px;
+  }
+
   .metrics {
     grid-template-columns: 1fr;
   }
@@ -2343,27 +2593,106 @@ button {
   }
 }
 
-/* ==================== PRINT / A4 PDF ==================== */
+/* ==================== PRINT / A4 PDF (FULL CONTRAST, ZERO UNSCROLLED FADE, COMPACT PAGES) ==================== */
 @page {
   size: A4;
-  margin: 12mm 13mm;
+  margin: 8mm 10mm;
 }
 
 @media print {
   :root {
     --paper: #ffffff;
-    --paper-2: #f4f4f4;
+    --paper-2: #f1f0ec;
     --white: #ffffff;
-    --line: #cccccc;
-    --line-strong: #888888;
+    --ink: #000000;
+    --ink-2: #111111;
+    --muted: #262626;
+    --line: #9a968c;
+    --line-strong: #3c3a35;
+    --accent: #123b56;
+    --accent-deep: #0b293d;
+    --accent-soft: #e2ecf2;
+    --pass: #114d35;
+    --pass-soft: #dff0e8;
+    --alert: #822212;
+    --alert-soft: #f7e3df;
+    --ext: #5c3d14;
+    --ext-soft: #f2e8d8;
   }
 
   html,
   body {
     background: #ffffff !important;
-    color: #000000;
-    font-size: 9.5pt;
-    line-height: 1.48;
+    color: #000000 !important;
+    font-size: 8.2pt;
+    line-height: 1.38;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Hard override: NEVER let unscrolled GSAP inline opacity/transform fade or shift print output */
+  .section,
+  .lab-card,
+  .mini-panel,
+  .client-card,
+  .indie-box,
+  .metric-card,
+  .tool-item,
+  .tool-item.is-minor,
+  .code-line,
+  .code-line code,
+  .diff-chip,
+  .kb-matrix i,
+  .skill-tiles i,
+  .quota-blocks i,
+  .micro-track i,
+  .tool-bar-fill,
+  .race-bar,
+  .gates-bus-fill,
+  .gate-node,
+  .suite-pill {
+    opacity: 1 !important;
+    visibility: visible !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .section .lab-card,
+  .section .client-card,
+  .mini-panel,
+  .kb-matrix i,
+  .skill-tiles i,
+  .quota-blocks i {
+    transform: none !important;
+  }
+
+  .quota-blocks i.is-kept {
+    background: var(--accent) !important;
+  }
+
+  .quota-blocks i.is-cut {
+    background: #ffffff !important;
+    border: 1px dashed #555555 !important;
+  }
+
+  .micro-track i {
+    transform: scaleX(var(--w)) !important;
+  }
+
+  .tool-bar-fill {
+    transform: scaleX(var(--ratio)) !important;
+  }
+
+  .race-bar.is-before {
+    transform: scaleX(0.5177) !important;
+  }
+
+  .race-bar.is-after {
+    transform: scaleX(0.0258) !important;
+  }
+
+  .gates-bus-fill {
+    transform: scaleX(1) !important;
   }
 
   .skip-link,
@@ -2375,7 +2704,12 @@ button {
   .tool-chevron,
   .diff-scan-beam,
   .race-playhead,
-  #gk-packet {
+  .scope-progress-track,
+  .scope-status-line,
+  .mask-overlay,
+  .matrix-inspect .js-only,
+  #gk-packet,
+  #gk-packet-m {
     display: none !important;
   }
 
@@ -2385,23 +2719,52 @@ button {
     padding: 0;
   }
 
+  /* Hero */
   .hero {
-    padding: 0 0 8pt;
+    padding: 0 0 5pt;
     break-inside: avoid;
   }
 
   .hero-stage {
-    min-height: 158pt !important;
-    grid-template-columns: 1.24fr 0.76fr !important;
-    border-color: #999;
+    min-height: 116pt !important;
+    grid-template-columns: 1.16fr 0.84fr !important;
+    border: 1px solid #444 !important;
   }
 
   .hero-editorial {
     grid-column: 1 !important;
     grid-row: 1 !important;
-    padding: 12pt 14pt !important;
+    padding: 8pt 11pt !important;
     border-bottom: 0 !important;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 78%, rgba(255, 255, 255, 0.1) 100%) !important;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.94) 80%, rgba(255, 255, 255, 0.12) 100%) !important;
+  }
+
+  .editorial-rule {
+    margin-bottom: 5pt;
+    height: 2pt;
+  }
+
+  .hero h1 {
+    font-size: 16.5pt;
+  }
+
+  .role {
+    margin-top: 3pt;
+    font-size: 9.2pt;
+    color: #111111;
+  }
+
+  .meta-line {
+    margin-top: 2pt;
+    font-size: 7.8pt;
+    color: #123b56;
+  }
+
+  .lede {
+    margin-top: 5pt;
+    font-size: 8pt;
+    line-height: 1.4;
+    color: #111111;
   }
 
   .hero-canvas-wrap {
@@ -2417,23 +2780,18 @@ button {
     height: 100% !important;
   }
 
-  .mini-foot {
-    flex-wrap: wrap;
-    font-size: 7.5pt;
-    gap: 2pt 6pt;
-  }
-
-  .mini-foot span {
-    white-space: normal;
-  }
-
-  .hero h1 {
-    font-size: 19pt;
+  .hero-static-svg {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    width: 56% !important;
+    height: 100% !important;
   }
 
   .metrics {
     grid-template-columns: repeat(3, 1fr) !important;
-    margin-top: 7pt;
+    margin-top: 6pt;
+    border-color: #444;
     break-inside: avoid;
   }
 
@@ -2441,12 +2799,27 @@ button {
     padding: 5pt 7pt;
   }
 
-  .metric-value {
-    font-size: 11pt;
+  .metric-code {
+    font-size: 7.2pt;
+    color: #262626;
   }
 
+  .metric-value {
+    font-size: 10.5pt;
+    margin-top: 2pt;
+    color: #000000;
+  }
+
+  .metric-label {
+    margin-top: 2.5pt;
+    font-size: 7.2pt;
+    line-height: 1.32;
+    color: #1a1a1a;
+  }
+
+  /* Sections */
   .section {
-    padding: 10pt 0 5pt;
+    padding: 6pt 0 3pt;
     break-inside: auto;
   }
 
@@ -2457,106 +2830,635 @@ button {
   }
 
   .section-head {
-    grid-template-columns: 26pt 1fr !important;
-    gap: 6pt;
-    margin-bottom: 6pt;
+    grid-template-columns: 22pt 1fr !important;
+    gap: 5pt;
+    margin-bottom: 4pt;
   }
 
   .section-index {
-    font-size: 12.5pt;
+    font-size: 11pt;
+  }
+
+  .section h2 {
+    font-size: 11pt;
+  }
+
+  .section h3 {
+    margin: 5pt 0 3pt;
+    font-size: 9pt;
+  }
+
+  .prose p {
+    margin: 0 0 4pt;
+    color: #111111;
+  }
+
+  .note {
+    font-size: 7.5pt;
+    color: #222222;
   }
 
   .lab-card,
   .mini-panel,
   .client-card,
   .indie-box {
-    padding: 8pt 10pt;
-    margin: 6pt 0;
+    padding: 5pt 7pt;
+    margin: 3.5pt 0;
+    border-color: #444;
     break-inside: avoid;
+  }
+
+  .lab-head {
+    padding-bottom: 5pt;
+    gap: 6pt;
+  }
+
+  .lab-title-group h3 {
+    font-size: 9.2pt;
+    margin-top: 2pt;
+  }
+
+  .lab-tag {
+    font-size: 7.2pt;
+    padding: 1pt 5pt;
+  }
+
+  .phase-banner {
+    margin-top: 5pt;
+    padding: 4pt 7pt;
+    font-size: 7.8pt;
+  }
+
+  .phase-step-badge {
+    font-size: 7.2pt;
+    padding: 1pt 5pt;
+  }
+
+  .phase-step-desc,
+  .lab-status {
+    color: #111111;
+    font-size: 7.8pt;
+  }
+
+  .lab-foot {
+    margin-top: 6pt;
+    padding-top: 5pt;
+  }
+
+  .lab-kpi-inline {
+    padding: 3pt 7pt;
+    font-size: 8pt;
+    color: #111111;
+  }
+
+  .lab-kpi-inline strong {
+    font-size: 9.5pt;
+  }
+
+  /* 01 Mini panels */
+  .mini-charts-col {
+    gap: 6pt;
+  }
+
+  .mini-caption {
+    font-size: 7.6pt;
+    color: #111111;
+  }
+
+  .mini-stat {
+    font-size: 11pt;
+  }
+
+  .kb-matrix i,
+  .skill-tiles i {
+    height: 4.5pt;
+  }
+
+  .matrix-plus-cap {
+    width: 14pt;
+    font-size: 8.5pt;
+  }
+
+  .mini-foot {
+    flex-wrap: wrap;
+    font-size: 7pt;
+    color: #1a1a1a;
+    gap: 2pt 6pt;
+  }
+
+  .mini-foot span {
+    white-space: normal;
+  }
+
+  /* 01A Eval Diff */
+  .eval-stage {
+    margin-top: 6pt;
+    gap: 7pt;
+  }
+
+  .code-pane-head {
+    padding: 3.5pt 7pt;
+    font-size: 7.8pt;
+    color: #111111;
+  }
+
+  .code-lines {
+    padding: 3pt 0;
+    font-size: 7.6pt;
+    line-height: 1.42;
+  }
+
+  .code-line {
+    padding: 1.5pt 7pt;
+    min-height: 0;
+  }
+
+  .code-line .ln {
+    color: #333333;
+    font-size: 7pt;
+  }
+
+  .diff-chip {
+    font-size: 7pt;
+    padding: 0.5pt 4pt;
+  }
+
+  /* 01B 9 Gates & 653 Matrix */
+  .gates-block {
+    margin-top: 6pt;
+    padding: 6pt 7pt;
+  }
+
+  .gates-meta {
+    font-size: 7.8pt;
+    margin-bottom: 5pt;
+    color: #111111;
   }
 
   .gates-rail {
     grid-template-columns: repeat(9, 1fr) !important;
-    gap: 4pt !important;
+    gap: 3.5pt !important;
   }
 
   .gates-bus {
     display: block !important;
   }
 
-  .arch-split {
-    grid-template-columns: 1fr auto 1fr !important;
+  .gate-node {
+    padding: 3pt 2pt;
   }
 
-  .arch-arrow {
-    transform: none !important;
+  .gate-node b {
+    font-size: 7.5pt;
   }
 
-  .scope-telemetry,
-  .regression-suites {
-    grid-template-columns: repeat(4, 1fr) !important;
+  .gate-node span {
+    font-size: 6.8pt;
+    color: #111111;
   }
 
+  .matrix-telemetry {
+    margin-top: 6pt;
+    gap: 6pt;
+  }
+
+  .matrix-kpi {
+    padding: 3pt 6pt;
+    font-size: 7.6pt;
+    color: #111111;
+  }
+
+  .matrix-kpi strong {
+    font-size: 9pt;
+  }
+
+  .matrix-inspect {
+    font-size: 7.2pt;
+    color: #222222;
+  }
+
+  .matrix-canvas-wrap {
+    margin-top: 5pt;
+    padding: 5pt;
+  }
+
+  .matrix-canvas {
+    height: 76pt;
+  }
+
+  .device-loop {
+    margin-top: 6pt;
+    padding-top: 5pt;
+    gap: 6pt;
+  }
+
+  .device-steps li {
+    padding: 2.5pt 6pt;
+    font-size: 7.6pt;
+  }
+
+  /* 02 Grokko SVG (always desktop crisp horizontal in print, darker contrast) */
+  .grokko-svg-desktop {
+    display: block !important;
+    width: 100% !important;
+    max-height: 136pt;
+    height: auto !important;
+    margin: 0 auto;
+  }
+
+  .grokko-svg-mobile {
+    display: none !important;
+  }
+
+  .grokko-svg-wrap {
+    margin-top: 6pt;
+    border-color: #666;
+  }
+
+  .grokko-svg-wrap svg text {
+    fill: #000000 !important;
+  }
+
+  .grokko-svg-wrap svg rect {
+    stroke: #222222 !important;
+  }
+
+  /* 03 AI Tools: compact 2-column grid in print for zero wasted pages & razor-sharp text */
   #tools-explorer {
     break-inside: auto;
   }
 
-  .tool-item {
-    break-inside: avoid;
+  .tools-summary-bar {
+    padding: 4pt 0 5pt;
+    font-size: 7.8pt;
+    color: #111111;
+  }
+
+  .tools-total-chip {
+    font-size: 7.6pt;
+    padding: 1.5pt 6pt;
   }
 
   .tools-bar-panel {
     display: block !important;
   }
 
-  .tool-desc,
-  .js-ready .tool-desc[hidden] {
-    display: block !important;
-    padding: 0 4pt 4pt;
-    font-size: 8.2pt;
+  .tools-race-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 10pt;
+    border-top: 1px solid #444;
+  }
+
+  .tool-item {
+    break-inside: avoid;
+    border-bottom: 1px solid #bbb;
+    padding: 1.5pt 0;
   }
 
   .tool-row-btn {
     min-height: 0;
-    padding: 3.5pt 2pt;
-    grid-template-columns: 175pt 1fr 48pt !important;
+    padding: 1.5pt 0;
+    grid-template-columns: minmax(0, 1fr) 54pt 30pt !important;
+    gap: 5pt;
+  }
+
+  .tool-meta {
+    gap: 4pt;
+  }
+
+  .tool-meta b {
+    font-size: 7.6pt;
+    color: #000000 !important;
+  }
+
+  .type-badge {
+    font-size: 6.5pt;
+    padding: 0.5pt 3.5pt;
+  }
+
+  .tool-track {
+    height: 7pt;
+    background: #e6e4de !important;
+  }
+
+  .tool-num {
+    font-size: 7.8pt;
+    color: #000000 !important;
+  }
+
+  .tool-desc,
+  .js-ready .tool-desc[hidden] {
+    display: block !important;
+    padding: 1pt 0 2pt;
+    font-size: 7.3pt;
+    line-height: 1.35;
+    color: #111111 !important;
+  }
+
+  .tool-desc p {
+    padding-left: 5pt;
+    border-left-width: 1.5pt;
+    color: #111111 !important;
+  }
+
+  .tools-rest-disclosure {
+    margin-top: 5pt;
+    border-color: #666;
+  }
+
+  .tools-rest-disclosure summary {
+    min-height: 0;
+    padding: 3.5pt 7pt;
+    font-size: 7.6pt;
+    color: #111111;
   }
 
   .tools-rest-disclosure summary::after {
     display: none;
   }
 
-  .matrix-canvas {
-    height: 118pt;
+  .tools-rest-disclosure .detail-body {
+    padding: 0 6pt 4pt;
+  }
+
+  /* 04 Wanxiang */
+  .race-arena {
+    margin-top: 6pt;
+    padding: 6pt 8pt;
+  }
+
+  .race-ruler {
+    font-size: 7.2pt;
+    padding-bottom: 4pt;
+    color: #222222;
+  }
+
+  .race-tracks {
+    gap: 8pt;
+    padding: 14pt 0 4pt;
+  }
+
+  .ref-line span {
+    font-size: 7pt;
+    top: 1pt;
+  }
+
+  .race-row-head {
+    margin-bottom: 3pt;
+  }
+
+  .race-row-head strong {
+    font-size: 8pt;
+  }
+
+  .race-val {
+    font-size: 8.8pt;
+  }
+
+  .race-track {
+    height: 15pt;
+  }
+
+  .race-finish-pin {
+    font-size: 6.8pt;
+    padding: 0.5pt 4pt;
+  }
+
+  .race-row-foot {
+    margin-top: 2.5pt;
+    font-size: 7.2pt;
+    color: #222222;
+  }
+
+  .race-summary-strip {
+    margin-top: 6pt;
+    padding-top: 5pt;
+    font-size: 7.4pt;
+    color: #111111;
+  }
+
+  .race-summary-strip strong {
+    font-size: 7.8pt;
+    padding: 1pt 5pt;
+  }
+
+  .arch-split {
+    grid-template-columns: 1fr auto 1fr !important;
+    gap: 6pt;
+    margin-top: 6pt;
+  }
+
+  .arch-box {
+    padding: 5pt 7pt;
+  }
+
+  .arch-kicker {
+    font-size: 7.2pt;
+    margin-bottom: 4pt;
+  }
+
+  .arch-chips span {
+    padding: 1.5pt 5pt;
+    font-size: 7.5pt;
+  }
+
+  .arch-arrow {
+    transform: none !important;
+    font-size: 11pt;
+  }
+
+  .gas-strip {
+    margin-top: 5pt;
+    padding: 4.5pt 7pt;
+    font-size: 7.8pt;
+  }
+
+  .gas-layers {
+    font-size: 7.8pt;
+  }
+
+  /* 05 Client */
+  .client-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6pt;
+  }
+
+  .client-card {
+    gap: 5pt;
+  }
+
+  .client-card h3 {
+    font-size: 8.8pt;
+  }
+
+  .client-card p {
+    font-size: 7.8pt;
+    line-height: 1.42;
+    color: #111111;
+  }
+
+  .micro-chart {
+    padding: 5pt 6pt;
+  }
+
+  .micro-chart-head {
+    font-size: 7.2pt;
+    margin-bottom: 5pt;
+    color: #1a1a1a;
+  }
+
+  .quota-blocks {
+    gap: 2.5pt;
+    margin-bottom: 5pt;
+  }
+
+  .quota-blocks i {
+    height: 8pt;
+  }
+
+  .micro-bars {
+    gap: 3.5pt;
+  }
+
+  .micro-bar-row {
+    font-size: 7.2pt;
+    grid-template-columns: 34pt 1fr 28pt;
+    gap: 4pt;
+  }
+
+  .micro-track {
+    height: 6.5pt;
+  }
+
+  .zero-gc-strip {
+    margin-top: 5pt;
+    padding-top: 4pt;
+    gap: 5pt;
+  }
+
+  .zero-gc-label,
+  .zero-gc-val {
+    font-size: 7.2pt;
+  }
+
+  .zero-gc-svg {
+    height: 14pt;
+  }
+
+  .chip-flow {
+    padding-top: 4pt;
+    gap: 4pt;
+  }
+
+  .chip-flow span {
+    padding: 1.5pt 5pt;
+    font-size: 7.2pt;
+  }
+
+  .early-line {
+    margin-top: 6pt;
+    padding: 5pt 8pt;
+    font-size: 8pt;
+    color: #111111;
+  }
+
+  /* 06 Skills */
+  .skill-grid {
+    grid-template-columns: 78pt 1fr !important;
+    gap: 5pt 10pt;
+    padding: 7pt 9pt;
+    border-color: #444;
+    break-inside: avoid;
+  }
+
+  .skill-grid dt {
+    font-size: 8pt;
+  }
+
+  .skill-grid dd {
+    font-size: 7.9pt;
+    padding-bottom: 4pt;
+    color: #111111;
+  }
+
+  /* 07 Indie & Audio Scope */
+  .attribution-note {
+    font-size: 7.8pt;
+    padding: 2pt 6pt;
+  }
+
+  .scope-telemetry,
+  .regression-suites {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 5pt;
+    margin-top: 5pt;
+  }
+
+  .scope-kpi {
+    padding: 4pt 6pt;
+  }
+
+  .scope-kpi span {
+    font-size: 7pt;
+    color: #222222;
+  }
+
+  .scope-kpi strong {
+    font-size: 8.2pt;
+  }
+
+  .scope-canvas-wrap {
+    margin-top: 5pt;
+    padding: 4pt;
   }
 
   .scope-canvas {
-    height: 104pt;
+    height: 68pt;
   }
 
-  .grokko-svg-wrap svg {
-    min-width: 0;
-    max-height: 196pt;
-    width: auto;
-    margin: 0 auto;
+  .suite-pill {
+    padding: 3.5pt 6pt;
+    font-size: 7.6pt;
+  }
+
+  .indie-rest {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6pt;
+    margin-top: 6pt;
+  }
+
+  .indie-box h3 {
+    font-size: 8.6pt;
+    margin-bottom: 3pt;
+  }
+
+  .indie-box p {
+    font-size: 7.8pt;
+    color: #111111;
   }
 
   .eval-stage,
-  .client-grid,
-  .indie-rest,
   .prose-grid {
     grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8pt;
+    gap: 7pt;
   }
 
   .h5-links a {
-    color: #000;
+    color: #000000;
     text-decoration: underline;
   }
 
   .h5-links a::after {
     content: " (" attr(href) ")";
-    font-size: 8pt;
-    color: #444;
+    font-size: 7.2pt;
+    color: #222222;
+  }
+
+  .site-footer {
+    margin-top: 6pt;
+    padding-top: 5pt;
+    font-size: 7.4pt;
+    color: #222222;
   }
 }
