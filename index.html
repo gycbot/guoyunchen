@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>郭韵晨｜游戏客户端开发 · AI 评测与工具链</title>
+    <meta
+      name="description"
+      content="郭韵晨：Unity 客户端玩法、联机同步和编辑器工具链，以及 AI 写代码之后的重建比对、节点图静态检查和实机回归。"
+    />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#overview">跳到正文</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-row">
+          <a class="brand" href="#overview">郭韵晨</a>
+          <p class="header-note">游戏客户端开发 · AI 评测与工具链</p>
+        </div>
+        <nav class="toc" aria-label="页面目录">
+          <a href="#overview">概览</a>
+          <a href="#eval">评测</a>
+          <a href="#grokko">协同</a>
+          <a href="#wanxiang">万象馆</a>
+          <a href="#client">客户端</a>
+          <a href="#indie">业余</a>
+          <a href="#skills">技能</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero" id="overview">
+        <h1>郭韵晨</h1>
+        <p class="role">游戏客户端开发 · AI 评测与工具链</p>
+        <p class="lede">
+          做 Unity 客户端玩法、联机同步和编辑器工具链，也做 AI 写代码之后的检查：重建比对、节点图静态检查、实机回归。
+        </p>
+
+        <div class="metrics" aria-label="核心指标">
+          <div class="metric">
+            <b>923</b>
+            <span>Ability 编译覆盖的节点数</span>
+          </div>
+          <div class="metric">
+            <b>653</b>
+            <span>生产图静态检查零误报</span>
+          </div>
+          <div class="metric">
+            <b>158</b>
+            <span>Eval 与仓库自动巡检累计修复的代码缺陷</span>
+          </div>
+          <div class="metric">
+            <b>230+</b>
+            <span>多 Agent 流水线自动交付的任务</span>
+          </div>
+          <div class="metric">
+            <b>8.63→1.12 ms</b>
+            <span>万象馆单帧耗时，下降 87%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="eval">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <div>
+            <h2>代码评测、节点图静态检查与实机回归</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>
+            非程序同学写提示词门槛高，环境配置繁琐，报错难排查。代码缺陷排查、节点图检查和实机验证也需要各自做成可重复的自动流程。
+          </p>
+          <p>
+            代码侧用「删代码重建比对（Eval）」和仓库自动巡检，并沉淀 125+ 知识库。节点图侧做 Ability
+            编译、静态语法闸门和自动排版。实机侧按「自然语言需求 → 双端免编译热更 → 自动入座点按 → 状态轨迹断言 →
+            自动修图」跑回归。面向非程序同学另封装了内部零代码 Skill。
+          </p>
+        </div>
+
+        <figure class="figure">
+          <div class="diagram diagram-desktop">
+            <svg viewBox="0 0 1040 390" role="img" aria-labelledby="eval-title eval-desc">
+              <title id="eval-title">三条独立的检查流程</title>
+              <desc id="eval-desc">
+                上排是 Eval 与仓库自动巡检，中排是节点图编译与静态闸门，下排是实机回归五步。三排分开画，不表示首尾自动相连。
+              </desc>
+              <rect width="1040" height="390" fill="#fbfaf7" />
+
+              <text x="24" y="28" fill="#1e4d6b" font-size="13" font-family="sans-serif">1　Eval 与仓库自动巡检</text>
+              <rect x="24" y="44" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="40" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">知识库</text>
+              <text x="40" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">沉淀 125+</text>
+              <rect x="276" y="44" width="280" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="292" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">删代码重建比对 Eval</text>
+              <text x="292" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">删代码后重建再比对</text>
+              <rect x="588" y="44" width="428" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="604" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">仓库自动巡检</text>
+              <text x="604" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">与 Eval 一起累计捕获并修复 158 项</text>
+              <path d="M244 76 H276" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M556 76 H588" stroke="#1c1c1c" stroke-width="1.2" />
+
+              <text x="24" y="148" fill="#1e4d6b" font-size="13" font-family="sans-serif">2　节点图编译与静态闸门</text>
+              <rect x="24" y="164" width="180" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="40" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">节点定义</text>
+              <text x="40" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">923</text>
+              <rect x="228" y="164" width="180" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="244" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">IR 编译</text>
+              <text x="244" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">静态分析</text>
+              <rect x="432" y="164" width="240" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="448" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">9 项静态语法闸门</text>
+              <text x="448" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">653 张生产图零误报</text>
+              <rect x="696" y="164" width="320" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="712" y="192" fill="#1c1c1c" font-size="15" font-family="sans-serif">自动排版管线</text>
+              <text x="712" y="212" fill="#5f5c56" font-size="13" font-family="sans-serif">自动布局</text>
+              <path d="M204 196 H228" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M408 196 H432" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M672 196 H696" stroke="#1c1c1c" stroke-width="1.2" />
+
+              <text x="24" y="268" fill="#1e4d6b" font-size="13" font-family="sans-serif">3　实机回归</text>
+              <rect x="24" y="284" width="180" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="36" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">自然语言需求</text>
+              <rect x="228" y="284" width="180" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="240" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">双端免编译热更</text>
+              <rect x="432" y="284" width="180" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="444" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">自动入座点按</text>
+              <rect x="636" y="284" width="180" height="72" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="648" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">状态轨迹断言</text>
+              <rect x="840" y="284" width="176" height="72" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="852" y="326" fill="#1c1c1c" font-size="14" font-family="sans-serif">自动修图</text>
+              <path d="M204 320 H228" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M408 320 H432" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M612 320 H636" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M816 320 H840" stroke="#1c1c1c" stroke-width="1.2" />
+
+            </svg>
+          </div>
+          <div class="diagram diagram-mobile">
+            <svg viewBox="0 0 360 620" role="img" aria-labelledby="eval-title-m eval-desc-m">
+              <title id="eval-title-m">三条独立的检查流程</title>
+              <desc id="eval-desc-m">手机版：Eval 与巡检、节点图闸门、实机回归分三段列出。</desc>
+              <rect width="360" height="620" fill="#fbfaf7" />
+              <text x="16" y="28" fill="#1e4d6b" font-size="15" font-family="sans-serif">1　Eval 与仓库自动巡检</text>
+              <rect x="16" y="42" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="74" fill="#1c1c1c" font-size="15" font-family="sans-serif">知识库 125+</text>
+              <rect x="16" y="106" width="328" height="52" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="28" y="138" fill="#1c1c1c" font-size="15" font-family="sans-serif">删代码重建比对 Eval</text>
+              <rect x="16" y="170" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="202" fill="#1c1c1c" font-size="15" font-family="sans-serif">仓库自动巡检 · 与 Eval 累计 158 项</text>
+
+              <text x="16" y="256" fill="#1e4d6b" font-size="15" font-family="sans-serif">2　节点图编译与静态闸门</text>
+              <rect x="16" y="270" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="302" fill="#1c1c1c" font-size="15" font-family="sans-serif">923 个节点定义 · IR 编译</text>
+              <rect x="16" y="334" width="328" height="52" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="28" y="366" fill="#1c1c1c" font-size="15" font-family="sans-serif">9 项静态闸门 · 653 张零误报</text>
+              <rect x="16" y="398" width="328" height="52" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="430" fill="#1c1c1c" font-size="15" font-family="sans-serif">自动排版管线</text>
+
+              <text x="16" y="484" fill="#1e4d6b" font-size="15" font-family="sans-serif">3　实机回归</text>
+              <rect x="16" y="498" width="328" height="100" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="528" fill="#1c1c1c" font-size="14" font-family="sans-serif">自然语言需求 → 双端免编译热更</text>
+              <text x="28" y="552" fill="#1c1c1c" font-size="14" font-family="sans-serif">→ 自动入座点按 → 状态轨迹断言</text>
+              <text x="28" y="576" fill="#1c1c1c" font-size="14" font-family="sans-serif">→ 自动修图</text>
+            </svg>
+          </div>
+          <figcaption>图 1　三条检查流程分开画：代码评测与巡检、节点图闸门、实机回归。</figcaption>
+        </figure>
+
+        <details class="detail">
+          <summary>内部 Skill 给非程序同学用什么</summary>
+          <div class="detail-body">
+            <p>封装 50+ 内部零代码 Skill，带意图自路由与防呆自检。内部下载 1900+。</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="grokko">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <div>
+            <h2>自研多 Agent 协同平台 Grokko</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>多任务并发时容易串味，会话一断就失忆，人工盯盘成本也高。</p>
+          <p>
+            用持久化话题黑板（Agent Board）把无状态会话拆开。Board Keeper
+            按「原会话续推 → 结构化交接换会话 → 模型动态升级」处理中断。入口压到日常聊天，后面串定位、实现、实机验证与代码审查。
+          </p>
+        </div>
+
+        <figure class="figure">
+          <div class="diagram diagram-desktop">
+            <svg viewBox="0 0 1040 500" role="img" aria-labelledby="grokko-title grokko-desc">
+              <title id="grokko-title">Agent Board 与 Board Keeper 级联自愈</title>
+              <desc id="grokko-desc">
+                日常聊天进入无状态会话，话题状态放在持久化黑板；中断后按三级顺序处理，再进入交付流水线。
+              </desc>
+              <rect width="1040" height="500" fill="#fbfaf7" />
+              <text x="24" y="28" fill="#1e4d6b" font-size="13" font-family="sans-serif">会话与黑板</text>
+              <rect x="24" y="44" width="200" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="40" y="82" fill="#1c1c1c" font-size="15" font-family="sans-serif">日常聊天入口</text>
+              <rect x="256" y="44" width="200" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="272" y="82" fill="#1c1c1c" font-size="15" font-family="sans-serif">无状态会话</text>
+              <rect x="488" y="44" width="528" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="504" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">持久化话题黑板 · Agent Board</text>
+              <text x="504" y="92" fill="#5f5c56" font-size="13" font-family="sans-serif">黑板路由 · 事件订阅唤醒</text>
+              <path d="M224 76 H256" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M456 76 H488" stroke="#1c1c1c" stroke-width="1.2" />
+
+              <text x="24" y="148" fill="#1e4d6b" font-size="13" font-family="sans-serif">Board Keeper 中断处理</text>
+              <rect x="24" y="164" width="300" height="80" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="40" y="198" fill="#1c1c1c" font-size="15" font-family="sans-serif">1　原会话续推</text>
+              <text x="40" y="220" fill="#5f5c56" font-size="13" font-family="sans-serif">确定性中断自愈</text>
+              <rect x="370" y="164" width="300" height="80" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="386" y="198" fill="#1c1c1c" font-size="15" font-family="sans-serif">2　结构化交接换会话</text>
+              <text x="386" y="220" fill="#5f5c56" font-size="13" font-family="sans-serif">话题状态留在黑板</text>
+              <rect x="716" y="164" width="300" height="80" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="732" y="198" fill="#1c1c1c" font-size="15" font-family="sans-serif">3　模型动态升级</text>
+              <text x="732" y="220" fill="#5f5c56" font-size="13" font-family="sans-serif">级联最后一级</text>
+              <path d="M324 204 H370" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M670 204 H716" stroke="#1c1c1c" stroke-width="1.2" />
+
+              <text x="24" y="284" fill="#1e4d6b" font-size="13" font-family="sans-serif">交付流水线</text>
+              <rect x="24" y="300" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="40" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">定位</text>
+              <rect x="276" y="300" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="292" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">实现</text>
+              <rect x="528" y="300" width="220" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="544" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">实机验证</text>
+              <rect x="780" y="300" width="236" height="64" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="796" y="338" fill="#1c1c1c" font-size="15" font-family="sans-serif">代码审查</text>
+              <path d="M244 332 H276" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M496 332 H528" stroke="#1c1c1c" stroke-width="1.2" />
+              <path d="M748 332 H780" stroke="#1c1c1c" stroke-width="1.2" />
+
+              <rect x="24" y="392" width="992" height="80" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="40" y="426" fill="#1c1c1c" font-size="15" font-family="sans-serif">三层隔离记忆 · Reflexion 易错点检索注入</text>
+              <text x="40" y="450" fill="#5f5c56" font-size="13" font-family="sans-serif">自动交付 230+ 任务</text>
+            </svg>
+          </div>
+          <div class="diagram diagram-mobile">
+            <svg viewBox="0 0 360 560" role="img" aria-labelledby="grokko-title-m grokko-desc-m">
+              <title id="grokko-title-m">Agent Board 与 Board Keeper</title>
+              <desc id="grokko-desc-m">手机版：黑板、三级中断处理和交付步骤。</desc>
+              <rect width="360" height="560" fill="#fbfaf7" />
+              <text x="16" y="28" fill="#1e4d6b" font-size="15" font-family="sans-serif">会话与黑板</text>
+              <rect x="16" y="42" width="328" height="48" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="72" fill="#1c1c1c" font-size="15" font-family="sans-serif">日常聊天 → 无状态会话</text>
+              <rect x="16" y="102" width="328" height="56" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="28" y="126" fill="#1c1c1c" font-size="15" font-family="sans-serif">Agent Board 持久化话题</text>
+              <text x="28" y="146" fill="#5f5c56" font-size="13" font-family="sans-serif">黑板路由 · 事件订阅唤醒</text>
+
+              <text x="16" y="192" fill="#1e4d6b" font-size="15" font-family="sans-serif">Board Keeper</text>
+              <rect x="16" y="206" width="328" height="44" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="234" fill="#1c1c1c" font-size="15" font-family="sans-serif">1　原会话续推</text>
+              <rect x="16" y="260" width="328" height="44" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="288" fill="#1c1c1c" font-size="15" font-family="sans-serif">2　结构化交接换会话</text>
+              <rect x="16" y="314" width="328" height="44" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.4" />
+              <text x="28" y="342" fill="#1c1c1c" font-size="15" font-family="sans-serif">3　模型动态升级</text>
+
+              <text x="16" y="392" fill="#1e4d6b" font-size="15" font-family="sans-serif">交付</text>
+              <rect x="16" y="406" width="328" height="64" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="432" fill="#1c1c1c" font-size="14" font-family="sans-serif">定位 → 实现 → 实机验证 → 代码审查</text>
+              <text x="28" y="454" fill="#5f5c56" font-size="13" font-family="sans-serif">自动交付 230+ 任务</text>
+              <rect x="16" y="482" width="328" height="60" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="508" fill="#1c1c1c" font-size="14" font-family="sans-serif">三层隔离记忆</text>
+              <text x="28" y="528" fill="#1c1c1c" font-size="14" font-family="sans-serif">Reflexion 易错点检索注入</text>
+            </svg>
+          </div>
+          <figcaption>图 2　话题状态放在黑板上，中断按三级顺序处理。</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="wanxiang">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <div>
+            <h2>万象馆鱼群路径离线烘焙与生物 GAS 架构</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>多鱼群路径求解与避障放在运行时，单帧开销过高。</p>
+          <p>
+            独立负责「万象馆」核心玩法。把多鱼群三维路径求解与避障前移到编辑器离线预烘焙，运行时只做样条采样与骨骼转向融合。同期把生物与捕虫/赶海系统迁到
+            GAS，拆成「Ability 事件决策 + 模块化 Behavior + Motor 运动」，并做几何轨迹参数同步。
+          </p>
+        </div>
+
+        <figure class="figure">
+          <div class="diagram diagram-desktop">
+            <svg viewBox="0 0 1040 400" role="img" aria-labelledby="wx-title wx-desc">
+              <title id="wx-title">万象馆离线烘焙与运行时采样</title>
+              <desc id="wx-desc">编辑器离线求解路径与避障，运行时只采样样条。单帧耗时从 8.63 毫秒降到 1.12 毫秒。</desc>
+              <rect width="1040" height="400" fill="#fbfaf7" />
+              <rect x="24" y="28" width="480" height="188" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="40" y="56" fill="#1e4d6b" font-size="13" font-family="sans-serif">编辑器 · 离线</text>
+              <text x="40" y="84" fill="#1c1c1c" font-size="18" font-family="sans-serif">预烘焙</text>
+              <rect x="40" y="104" width="210" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
+              <text x="52" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">三维路径求解</text>
+              <rect x="266" y="104" width="214" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
+              <text x="278" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">避障前移</text>
+              <rect x="40" y="160" width="440" height="36" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.2" />
+              <text x="52" y="184" fill="#1c1c1c" font-size="14" font-family="sans-serif">离线预烘焙路径结果</text>
+
+              <rect x="536" y="28" width="480" height="188" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="552" y="56" fill="#1e4d6b" font-size="13" font-family="sans-serif">运行时</text>
+              <text x="552" y="84" fill="#1c1c1c" font-size="18" font-family="sans-serif">只做采样</text>
+              <rect x="552" y="104" width="210" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
+              <text x="564" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">样条采样</text>
+              <rect x="778" y="104" width="214" height="44" fill="#fbfaf7" stroke="#1c1c1c" stroke-width="1" />
+              <text x="790" y="132" fill="#1c1c1c" font-size="14" font-family="sans-serif">骨骼转向融合</text>
+              <rect x="552" y="160" width="440" height="36" fill="#e4edf2" stroke="#1e4d6b" stroke-width="1.2" />
+              <text x="564" y="184" fill="#1c1c1c" font-size="14" font-family="sans-serif">不再在单帧里重求解</text>
+
+              <path d="M504 122 H536" stroke="#1c1c1c" stroke-width="1.2" />
+
+              <text x="24" y="256" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时</text>
+              <text x="24" y="292" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙前</text>
+              <rect x="100" y="278" width="720" height="16" fill="#eae7df" stroke="#d4d0c6" />
+              <rect x="100" y="278" width="720" height="16" fill="#8a8680" />
+              <text x="836" y="292" fill="#1c1c1c" font-size="14" font-family="sans-serif">8.63 ms</text>
+              <text x="24" y="332" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙后</text>
+              <rect x="100" y="318" width="720" height="16" fill="#eae7df" stroke="#d4d0c6" />
+              <rect x="100" y="318" width="93" height="16" fill="#1e4d6b" />
+              <text x="836" y="332" fill="#1c1c1c" font-size="14" font-family="sans-serif">1.12 ms</text>
+              <text x="24" y="372" fill="#1e4d6b" font-size="14" font-family="sans-serif">单帧耗时下降 87%</text>
+            </svg>
+          </div>
+          <div class="diagram diagram-mobile">
+            <svg viewBox="0 0 360 430" role="img" aria-labelledby="wx-title-m wx-desc-m">
+              <title id="wx-title-m">万象馆离线烘焙与运行时采样</title>
+              <desc id="wx-desc-m">手机版：编辑器烘焙、运行时采样和单帧耗时对比。</desc>
+              <rect width="360" height="430" fill="#fbfaf7" />
+              <rect x="16" y="16" width="328" height="120" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="42" fill="#1e4d6b" font-size="14" font-family="sans-serif">编辑器 · 离线预烘焙</text>
+              <text x="28" y="70" fill="#1c1c1c" font-size="15" font-family="sans-serif">三维路径求解</text>
+              <text x="28" y="94" fill="#1c1c1c" font-size="15" font-family="sans-serif">避障前移</text>
+              <text x="28" y="118" fill="#5f5c56" font-size="13" font-family="sans-serif">得到可采样路径</text>
+
+              <rect x="16" y="152" width="328" height="100" fill="#f3f1eb" stroke="#1c1c1c" stroke-width="1.2" />
+              <text x="28" y="178" fill="#1e4d6b" font-size="14" font-family="sans-serif">运行时</text>
+              <text x="28" y="206" fill="#1c1c1c" font-size="15" font-family="sans-serif">样条采样</text>
+              <text x="28" y="230" fill="#1c1c1c" font-size="15" font-family="sans-serif">骨骼转向融合</text>
+
+              <text x="16" y="286" fill="#5f5c56" font-size="14" font-family="sans-serif">单帧耗时</text>
+              <text x="16" y="318" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙前 8.63 ms</text>
+              <rect x="16" y="328" width="328" height="14" fill="#8a8680" />
+              <text x="16" y="368" fill="#1c1c1c" font-size="14" font-family="sans-serif">烘焙后 1.12 ms</text>
+              <rect x="16" y="378" width="42" height="14" fill="#1e4d6b" />
+              <text x="16" y="416" fill="#1e4d6b" font-size="14" font-family="sans-serif">下降 87%</text>
+            </svg>
+          </div>
+          <figcaption>图 3　路径求解与避障留在编辑器，运行时只采样。</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="client">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <div>
+            <h2>商业游戏客户端底层框架</h2>
+          </div>
+        </div>
+        <div class="prose">
+          <p>交互、联机同步和资源装配如果各写一套，配表和状态还原会很难收口。</p>
+        </div>
+
+        <h3>通用交互框架</h3>
+        <div class="prose">
+          <p>
+            从 0 到 1 设计客户端通用交互系统：槽位评分、配置模板继承、落点脱困、IK/相机衔接。统一玩家与 NPC
+            交互状态机后，单家具配表量减少 60%。
+          </p>
+        </div>
+
+        <h3>多人联机玩法</h3>
+        <div class="prose">
+          <p>
+            主导双人座椅、跷跷板、烹饪、服装盲盒等联机玩法。用「离散事件转发 + 状态快照恢复」处理多状态动作协同，以及弱网断线重连后的还原。
+          </p>
+        </div>
+
+        <h3>GameplayTag 与状态记忆</h3>
+        <div class="prose">
+          <p>
+            负责 GameplayTag 系统：树状与键值数据容器编辑器、代码生成、内存池化。状态记忆系统做了粘包合并、键值容器重构，并与实体解耦。
+          </p>
+        </div>
+
+        <h3>Prefab 管线与 NPC 查询</h3>
+        <div class="prose">
+          <p>
+            搭建「Art → Origin → Res」三层 Prefab 自动化装配与挂点烘焙管线。定制 NPC 交互 AiQuery 低耗搜索策略，耗时降至 30%，且 0 GC。
+          </p>
+        </div>
+        <div class="bars" aria-label="AiQuery 耗时对比">
+          <div class="bar-row">
+            <span>原来</span>
+            <div class="bar-track"><div class="bar-fill is-muted" style="width: 100%"></div></div>
+            <strong>100%</strong>
+          </div>
+          <div class="bar-row">
+            <span>现在</span>
+            <div class="bar-track"><div class="bar-fill" style="width: 30%"></div></div>
+            <strong>30%</strong>
+          </div>
+        </div>
+
+        <h3>早期项目</h3>
+        <p>指令式控制系统、演出编辑器、特殊交互 UI 控件。</p>
+      </section>
+
+      <section class="section" id="indie">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <div>
+            <h2>独立工程实践（业余自驱项目）</h2>
+          </div>
+        </div>
+
+        <h3>实时混音的音频回归</h3>
+        <div class="prose">
+          <p>代码由 AI 编写，我负责需求与验收。</p>
+          <p>
+            实时混音在切换、变速和切片衔接时会出现跳变。用 AudioWorklet 在无头 Chrome（48 kHz）直采原始 stereo Float32
+            PCM，连续跑 3 分多钟，自动检测 A–G 七类跳变。修复手段是统一采样级锁定 transport、变速平滑斜坡、切片交叉淡化与乐句边界保护。
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>项目</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A–G 七类跳变合计</td>
+                <td class="num">119 → 0</td>
+              </tr>
+              <tr>
+                <td>修复前采集时长</td>
+                <td class="num">226.82 s</td>
+              </tr>
+              <tr>
+                <td>修复后采集时长</td>
+                <td class="num">232.38 s</td>
+              </tr>
+              <tr>
+                <td>R18 回归</td>
+                <td class="num">26 / 26</td>
+              </tr>
+              <tr>
+                <td>R15 回归</td>
+                <td class="num">67 / 67</td>
+              </tr>
+              <tr>
+                <td>R16 回归</td>
+                <td class="num">46 / 46</td>
+              </tr>
+              <tr>
+                <td>R17 回归</td>
+                <td class="num">28 / 28</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>个人多 Agent 协作系统</h3>
+        <div class="prose">
+          <p>我定方向和规则，AI 负责搭建与迭代。各岗位用文件公告板和独立信箱交接，交付前由脚本检查合同、回执和规则冲突。</p>
+        </div>
+
+        <h3>轻量线上交互 H5</h3>
+        <div class="prose">
+          <p>
+            页面由 AI 制作。
+            <a href="https://ai-partner.grokko.de5.net/" rel="noopener noreferrer">AI 搭子人格</a>
+            ·
+            <a href="https://maomao-guanxi-t3425.deed.page/" rel="noopener noreferrer">猫猫关系测试</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="skills">
+        <div class="section-head">
+          <p class="section-index">06</p>
+          <div>
+            <h2>技术栈与教育背景</h2>
+          </div>
+        </div>
+        <dl class="skill-grid">
+          <dt>语言</dt>
+          <dd>C#（泛型反射、委托事件、内存布局、对象池、零 GC）</dd>
+          <dt>基础</dt>
+          <dd>空间索引剪枝、常用数据结构与设计模式</dd>
+          <dt>引擎</dt>
+          <dd>Unity；AssetBundle/Prefab 资源管线、物理碰撞体系</dd>
+          <dt>动画</dt>
+          <dd>Playable / Animator / ATL（IK、RootMotion 修正、相机过渡）</dd>
+          <dt>玩法结构</dt>
+          <dd>GAS、FSM、BT</dd>
+          <dt>同步</dt>
+          <dd>多人状态同步、弱网断线快照恢复</dd>
+          <dt>工具链</dt>
+          <dd>Unity Editor 扩展、代码生成、节点图编译器</dd>
+          <dt>多 Agent</dt>
+          <dd>多 Agent 架构</dd>
+          <dt>教育背景</dt>
+          <dd>华南理工大学 · 软件工程本科，985 / 双一流</dd>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>郭韵晨 · 游戏客户端开发 · AI 评测与工具链</p>
+      <p>商业项目只写公开摘要，不含内部代码与截图；联系方式见投递简历。</p>
+    </footer>
+
+    <script src="main.js"></script>
+  </body>
+</html>
