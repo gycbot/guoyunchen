@@ -187,7 +187,7 @@ a:hover {
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   margin: 32px 0 0;
   background: var(--line);
@@ -436,6 +436,80 @@ tr:last-child td {
   white-space: nowrap;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.section .tools {
+  margin: 20px 0 16px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.section .tools li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 290px 1fr 150px;
+  gap: 4px 20px;
+  align-items: center;
+  margin: 0;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tool-name b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 14.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tool-name em {
+  color: var(--accent);
+  font-size: 12.5px;
+  font-style: normal;
+}
+
+.tools p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.tools strong {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+.tool-bar {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  width: 150px;
+  height: 3px;
+  background: var(--paper-2);
+}
+
+.tool-bar i {
+  display: block;
+  height: 100%;
+  margin-left: auto;
+  background: var(--accent);
+}
+
+.section .tools-rest {
+  margin: 0;
+}
+
 .skill-grid {
   display: grid;
   grid-template-columns: 140px 1fr;
@@ -467,10 +541,6 @@ tr:last-child td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .metric:last-child {
-    grid-column: 1 / -1;
-  }
-
   .diagram-desktop {
     display: none;
   }
@@ -481,8 +551,16 @@ tr:last-child td {
 }
 
 @media (max-width: 640px) {
+  .toc {
+    gap: 0;
+  }
+
+  .toc a {
+    padding: 4px 5px;
+  }
+
   :root {
-    --header-h: 118px;
+    --header-h: 84px;
   }
 
   .header-inner,
@@ -508,6 +586,20 @@ tr:last-child td {
 
   .bar-row {
     grid-template-columns: 72px 1fr 78px;
+  }
+
+  .section .tools li {
+    grid-template-columns: 1fr auto;
+    gap: 6px 14px;
+  }
+
+  .tools p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .tool-bar {
+    display: none;
   }
 
   .skill-grid {
@@ -552,6 +644,11 @@ tr:last-child td {
     border-color: #ccc;
   }
 
+  #tools {
+    break-inside: auto;
+  }
+
+  .tools li,
   .figure,
   .detail,
   .table-wrap,
